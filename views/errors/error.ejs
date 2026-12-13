@@ -1,0 +1,32 @@
+<%
+  const _code = typeof code !== 'undefined' ? code : 500;
+  const _eyebrow = typeof eyebrow !== 'undefined' ? eyebrow : 'SOMETHING WENT WRONG';
+  const _heading = typeof heading !== 'undefined' ? heading : 'We hit a problem';
+  const _message = typeof message !== 'undefined' ? message : 'Something went wrong. Please try again.';
+  const _home = typeof homeUrl !== 'undefined' ? homeUrl : '/';
+  const _homeLabel = typeof homeLabel !== 'undefined' ? homeLabel : 'BACK TO HOME';
+%>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= _code %> | Perfume World</title>
+  <link rel="stylesheet" href="/user/css/style.css">
+  <link rel="stylesheet" href="/user/css/feedback.css">
+</head>
+<body>
+  <main class="pw-error-page">
+    <section class="pw-error-card" role="alert">
+      <span class="pw-error-code"><%= _code %></span>
+      <span class="pw-error-eyebrow"><%= _eyebrow %></span>
+      <h1><%= _heading %></h1>
+      <p><%= _message %></p>
+      <div class="pw-error-actions">
+        <a href="<%= _home %>"><%= _homeLabel %></a>
+        <button type="button" class="secondary" onclick="if (history.length > 1) { history.back(); } else { location.href='<%= _home %>'; }">GO BACK</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

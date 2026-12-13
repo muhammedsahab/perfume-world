@@ -1,0 +1,279 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop | Perfume World</title>
+  <link rel="stylesheet" href="/user/css/style.css">
+</head>
+
+<body>
+
+  <%- include("partials/navbar", { activePage: "shop" }) %>
+
+  <!-- SHOP HERO -->
+  <section class="shop-hero">
+    <div class="shop-hero-overlay"></div>
+
+    <div class="shop-hero-content">
+      <span>THE WORLD OF LUXURY FRAGRANCES</span>
+      <h1>Shop Luxury Perfumes</h1>
+      <p>
+        Discover authentic fragrances from the world's most prestigious
+        perfume brands. A curated journey through olfactory excellence.
+      </p>
+
+      <div class="shop-hero-buttons">
+        <a href="/collections" class="shop-hero-primary">Explore Collection</a>
+        <a href="/about" class="shop-hero-secondary">Our Story</a>
+      </div>
+    </div>
+  </section>
+
+
+  <% if (flash) { %><div class="flash-banner <%= flash.type %>" role="alert"><%= flash.message %></div><% } %>
+
+  <!-- SHOP MAIN CONTENT -->
+  <main class="shop-main">
+
+    <!-- FILTER SIDEBAR (a GET form: search, filters and sorting travel together in the URL) -->
+    <aside class="shop-sidebar">
+
+      <form method="GET" action="/shop" id="shopFilterForm">
+
+      <div class="filter-heading">
+        <h2>Filters</h2>
+        <span>REFINE SELECTION</span>
+      </div>
+
+      <!-- SEARCH -->
+      <div class="filter-group">
+        <label for="shopSearch">SEARCH COLLECTION</label>
+        <input type="search" id="shopSearch" name="q" maxlength="60" value="<%= filters.q %>" placeholder="Search name or brand...">
+      </div>
+
+      <!-- CATEGORY -->
+      <div class="filter-group">
+        <button type="button" class="filter-toggle" data-filter-target="categoryOptions">
+          <span>Category</span><span><i data-lucide="chevron-down" class="ic ic-sm"></i></span>
+        </button>
+        <div class="filter-options" id="categoryOptions">
+          <label><input type="radio" name="category" value="" <%= !filters.category ? 'checked' : '' %>> All</label>
+          <% categories.forEach((c) => { %>
+            <label><input type="radio" name="category" value="<%= c.slug %>" <%= filters.category === c.slug ? 'checked' : '' %>> <%= c.name %></label>
+          <% }); %>
+        </div>
+      </div>
+
+      <!-- FRAGRANCE FAMILY -->
+      <div class="filter-group">
+        <button type="button" class="filter-toggle" data-filter-target="fragranceOptions">
+          <span>Fragrance Family</span><span><i data-lucide="chevron-down" class="ic ic-sm"></i></span>
+        </button>
+        <div class="filter-options" id="fragranceOptions">
+          <% families.forEach((f) => { %>
+            <label><input type="checkbox" name="family" value="<%= f %>" <%= filters.families.includes(f) ? 'checked' : '' %>> <%= f %></label>
+          <% }); %>
+        </div>
+      </div>
+
+      <!-- BRAND -->
+      <% if (brands.length) { %>
+      <div class="filter-group">
+        <button type="button" class="filter-toggle" data-filter-target="brandOptions">
+          <span>Brand</span><span><i data-lucide="chevron-down" class="ic ic-sm"></i></span>
+        </button>
+        <div class="filter-options" id="brandOptions">
+          <% brands.forEach((b) => { %>
+            <label><input type="checkbox" name="brand" value="<%= b %>" <%= filters.brands.includes(b) ? 'checked' : '' %>> <%= b %></label>
+          <% }); %>
+        </div>
+      </div>
+      <% } %>
+
+      <!-- PRICE RANGE -->
+      <div class="filter-group">
+        <button type="button" class="filter-toggle" data-filter-target="priceOptions">
+          <span>Price Range</span><span><i data-lucide="chevron-down" class="ic ic-sm"></i></span>
+        </button>
+        <div class="filter-options" id="priceOptions">
+          <div class="price-range-values">
+            <input type="number" name="minPrice" min="0" step="1" inputmode="numeric" placeholder="Min ₹<%= priceBounds.min %>" value="<%= filters.minPrice !== null ? filters.minPrice : '' %>" aria-label="Minimum price">
+            <input type="number" name="maxPrice" min="0" step="1" inputmode="numeric" placeholder="Max ₹<%= priceBounds.max %>" value="<%= filters.maxPrice !== null ? filters.maxPrice : '' %>" aria-label="Maximum price">
+          </div>
+        </div>
+      </div>
+
+      <!-- SIZE -->
+      <% if (sizes.length) { %>
+      <div class="filter-group">
+        <button type="button" class="filter-toggle" data-filter-target="sizeOptions">
+          <span>Size</span><span><i data-lucide="chevron-down" class="ic ic-sm"></i></span>
+        </button>
+        <div class="filter-options size-options" id="sizeOptions">
+          <% sizes.forEach((n) => { %>
+            <label><input type="checkbox" name="size" value="<%= n %>" <%= filters.sizes.includes(n) ? 'checked' : '' %>> <%= n %>ml</label>
+          <% }); %>
+        </div>
+      </div>
+      <% } %>
+
+      <!-- NOTES -->
+      <div class="filter-group">
+        <button type="button" class="filter-toggle" data-filter-target="notesOptions">
+          <span>Notes</span><span><i data-lucide="chevron-down" class="ic ic-sm"></i></span>
+        </button>
+        <div class="filter-options" id="notesOptions">
+          <% ['Rose','Vanilla','Oud','Musk','Amber'].forEach((n) => { %>
+            <label><input type="checkbox" name="note" value="<%= n.toLowerCase() %>" <%= filters.notes.includes(n.toLowerCase()) ? 'checked' : '' %>> <%= n %></label>
+          <% }); %>
+        </div>
+      </div>
+
+      <input type="hidden" name="sort" value="<%= filters.sort %>" id="shopSortMirror">
+
+      <button type="submit" class="clear-filter-btn" style="background:#111;color:#fff;margin-bottom:8px;">Apply Filters</button>
+      <% if (hasFilters) { %>
+        <a href="<%= clearUrl %>" class="clear-filter-btn" id="clearShopFilters" style="display:block;text-align:center;text-decoration:none;">Clear All</a>
+      <% } %>
+
+      </form>
+    </aside>
+
+
+    <!-- PRODUCT CONTENT -->
+    <section class="shop-products-area">
+
+      <div class="shop-toolbar">
+        <p id="shopProductCount">
+          <% if (total === 0) { %>No products found<% } else { %>Showing <%= (page - 1) * pageSize + 1 %>–<%= Math.min(page * pageSize, total) %> of <%= total %> Products<% } %>
+          <% if (filters.q) { %> for “<%= filters.q %>”<% } %>
+          <% if (filters.categoryName) { %> in <%= filters.categoryName %><% } %>
+        </p>
+
+        <div class="shop-sort">
+          <label for="shopSort">SORT BY:</label>
+          <select id="shopSort" aria-label="Sort products">
+            <option value="newest" <%= filters.sort === 'newest' ? 'selected' : '' %>>Newest Arrivals</option>
+            <option value="price-low" <%= filters.sort === 'price-low' ? 'selected' : '' %>>Price: Low to High</option>
+            <option value="price-high" <%= filters.sort === 'price-high' ? 'selected' : '' %>>Price: High to Low</option>
+            <option value="name-asc" <%= filters.sort === 'name-asc' ? 'selected' : '' %>>Name: A–Z</option>
+            <option value="name-desc" <%= filters.sort === 'name-desc' ? 'selected' : '' %>>Name: Z–A</option>
+            <option value="rating" <%= filters.sort === 'rating' ? 'selected' : '' %>>Top Rated</option>
+          </select>
+        </div>
+      </div>
+
+      <% if (products.length === 0) { %>
+        <p id="shopNoProducts" class="shop-no-products">
+          <% if (hasFilters) { %>
+            No products match your search or filters.
+            <a href="<%= clearUrl %>">Clear all filters</a>
+          <% } else { %>
+            No fragrances are available right now. Please check back soon.
+          <% } %>
+        </p>
+      <% } else { %>
+
+      <!-- PRODUCTS GRID -->
+      <div class="shop-product-grid" id="shopProductGrid">
+        <% const topDiscount = products.reduce((max, p) => Math.max(max, p.bestDiscount), 0); %>
+        <% products.forEach((product, index) => { %>
+
+          <a href="/products/<%= product._id %>" class="shop-product-card">
+            <div class="shop-product-image">
+              <% if (!product.inStock) { %>
+                <span class="shop-product-badge">SOLD OUT</span>
+              <% } else if (product.bestDiscount > 0) { %>
+                <span class="shop-product-badge"><%= product.bestDiscount %>% OFF</span>
+              <% } %>
+              <button type="button" class="shop-wishlist-btn" data-wishlist-toggle="<%= product._id %>"
+                      aria-label="Add to wishlist" aria-pressed="<%= wishlistIds.has(String(product._id)) %>">
+                <i data-lucide="heart" class="ic"></i>
+              </button>
+              <img src="<%= product.image %>" alt="<%= product.name %>" loading="lazy">
+            </div>
+
+            <div class="shop-product-info">
+              <span><%= product.brand %></span>
+              <h3><%= product.name %></h3>
+              <% if (product.ratingCount > 0) { %>
+                <p class="shop-rating"><% for (let s = 1; s <= 5; s += 1) { %><i data-lucide="star" class="ic ic-sm <%= s <= Math.round(product.ratingAverage) ? 'ic-star-on' : 'ic-star-off' %>"></i><% } %> <small>(<%= product.ratingAverage.toFixed(1) %>)</small></p>
+              <% } %>
+              <strong>
+                <% if (product.variants.length > 1) { %>From <% } %>₹<%= product.startingPrice.toLocaleString('en-IN') %>
+                <% if (product.startingMrp > product.startingPrice) { %><del style="font-weight:400;opacity:.6;font-size:.85em;">₹<%= product.startingMrp.toLocaleString('en-IN') %></del><% } %>
+              </strong>
+            </div>
+          </a>
+
+          <% if (index === 2 && topDiscount > 0) { %>
+            <div class="shop-exclusive-banner">
+              <div>
+                <span>EXCLUSIVE OFFER</span>
+                <h2>Exclusive Luxury Collection</h2>
+                <p>Special pricing on selected fragrances.</p>
+                <h3>Up to <%= topDiscount %>% OFF</h3>
+                <a href="/shop?sort=price-low">Shop The Sale</a>
+              </div>
+            </div>
+          <% } %>
+        <% }); %>
+      </div>
+
+      <% } %>
+
+      <!-- PAGINATION -->
+      <% if (totalPages > 1) { %>
+      <nav class="shop-pagination" aria-label="Product pages">
+        <% if (page > 1) { %><a href="<%= pageUrl(page - 1) %>" aria-label="Previous page" rel="prev">‹</a><% } else { %><button type="button" disabled>‹</button><% } %>
+        <% for (let n = 1; n <= totalPages; n++) { %>
+          <% if (n === 1 || n === totalPages || Math.abs(n - page) <= 1) { %>
+            <% if (n === page) { %><button type="button" class="current-page" aria-current="page"><%= n %></button><% } else { %><a href="<%= pageUrl(n) %>"><%= n %></a><% } %>
+          <% } else if (Math.abs(n - page) === 2) { %><span>...</span><% } %>
+        <% } %>
+        <% if (page < totalPages) { %><a href="<%= pageUrl(page + 1) %>" aria-label="Next page" rel="next">›</a><% } else { %><button type="button" disabled>›</button><% } %>
+        <span style="margin-left:12px;font-size:13px;">Page <%= page %> of <%= totalPages %></span>
+      </nav>
+      <% } %>
+
+    </section>
+
+  </main>
+
+
+  <!-- NEWSLETTER -->
+  <section class="shop-newsletter">
+
+    <span>JOIN OUR COMMUNITY</span>
+    <h2>Get Exclusive Offers</h2>
+
+    <p>
+      Join Perfume World to receive early access to new releases,
+      private events, and personalized fragrance consultations.
+    </p>
+
+    <form id="shopNewsletterForm">
+      <input
+        type="email"
+        id="shopNewsletterEmail"
+        placeholder="Your email address"
+        required
+      >
+      <button type="submit">Subscribe</button>
+    </form>
+
+    <small>By subscribing, you agree to our Privacy Policy and Terms of Service.</small>
+    <p id="shopNewsletterFeedback"></p>
+
+  </section>
+
+
+  <%- include("partials/footer") %>
+
+  <script src="/user/js/main.js" defer></script>
+  <script src="/user/js/store.js" defer></script>
+
+</body>
+</html>

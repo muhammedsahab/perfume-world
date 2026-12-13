@@ -1,0 +1,29 @@
+<%# Shared "type DELETE to confirm" modal. Opened by admin JS: pwDeleteModal.open({ title, text, confirmLabel, onConfirm, alternative }) %>
+<div class="um-modal-overlay" id="pwDeleteModal">
+  <div class="um-modal pw-modal-center">
+    <button class="um-modal-close" type="button" data-close-modal aria-label="Close"><i data-lucide="x"></i></button>
+    <div class="pw-modal-icon">🗑</div>
+    <h2 id="pwDeleteTitle">Delete?</h2>
+    <p id="pwDeleteText" class="pw-meta"></p>
+
+    <div class="pw-alt-box" id="pwDeleteAlt" hidden>
+      <span id="pwDeleteAltText"></span>
+      <button type="button" class="pw-btn secondary" id="pwDeleteAltBtn">Hide instead</button>
+    </div>
+
+    <label class="pw-check" style="justify-content:center;margin:12px 0;">
+      <input type="checkbox" id="pwDeleteUnderstand"> I understand this cannot be undone
+    </label>
+
+    <!-- <div class="pw-field" style="text-align:left;">
+      <label for="pwDeleteType">To proceed, type <b>DELETE</b> in the box below</label>
+      <input type="text" id="pwDeleteType" placeholder="DELETE" autocomplete="off">
+    </div> -->
+    <div class="pw-field-error" id="pwDeleteError"></div>
+
+    <div class="um-modal-actions">
+      <button type="button" class="modal-cancel" data-close-modal>Cancel &amp; Return</button>
+      <button type="button" class="pw-btn danger" id="pwDeleteConfirm" disabled>Permanently Delete</button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,313 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/user/css/style.css">
+  <link rel="stylesheet" href="/user/css/feedback.css">
+  <link rel="stylesheet" href="/user/css/orders.css">
+</head>
+<body>
+  <%- include("partials/navbar", { activePage: "" }) %>
+
+  <main class="pw-orders-page" id="orderPage" data-id="<%= order._id %>">
+
+    <% if (typeof orderSuccess !== 'undefined' && orderSuccess) { %>
+      <div class="pw-success-banner">
+        <div style="font-size:36px"><i data-lucide="circle-check" class="ic ic-xl"></i></div>
+        <h1>Thank you! Your order is placed</h1>
+        <p>Order <strong>#<%= order.orderNumber %></strong> will be delivered to you. Please keep ₹<%= order.total.toLocaleString('en-IN') %> ready — you pay when it arrives (Cash on Delivery).</p>
+      </div>
+    <% } else { %>
+      <div class="wishlist-breadcrumb">
+        <a href="/">HOME</a> /
+        <a href="/my-orders">MY ORDERS</a> /
+        <span>#<%= order.orderNumber %></span>
+      </div>
+      <h1>Order #<%= order.orderNumber %></h1>
+    <% } %>
+
+    <div class="pw-order-head" style="margin-bottom:16px">
+      <div>
+        <small>
+          Placed on <%= new Date(order.createdAt).toLocaleString('en-IN', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          }) %>
+        </small>
+      </div>
+      <span class="pw-status <%= order.status %>">
+        <%= order.status.replace(/_/g, ' ') %>
+      </span>
+    </div>
+
+    <% if (flash) { %>
+      <div class="pw-notice pw-notice-<%= flash.type %>" role="status">
+        <span><%= flash.message %></span>
+      </div>
+    <% } %>
+
+    <p id="orderMessage" class="otp-inline-message" role="alert" aria-live="polite" hidden></p>
+
+    <div class="pw-order-card">
+      <% order.items.forEach((i, index) => { %>
+        <div class="pw-line">
+          <% if (i.image) { %>
+            <img src="<%= i.image %>" alt="<%= i.name %>">
+          <% } %>
+
+          <div>
+            <strong>
+              <a href="/products/<%= i.product %>" style="color:inherit">
+                <%= i.name %>
+              </a>
+            </strong>
+
+            <small>
+              <%= i.brand ? i.brand + ' · ' : '' %><%= i.size %>ml<%= i.sku ? ' · ' + i.sku : '' %> · Qty <%= i.quantity %> × ₹<%= i.unitPrice.toLocaleString('en-IN') %>
+              <% if (i.mrp > i.unitPrice) { %>
+                <del style="opacity:.6">₹<%= i.mrp.toLocaleString('en-IN') %></del>
+              <% } %>
+            </small>
+
+            <% if (i.status === 'cancelled') { %>
+              <small class="pw-item-cancelled">Cancelled</small>
+              <% if (i.cancellationReason) { %>
+                <small>Reason: <%= i.cancellationReason %></small>
+              <% } %>
+            <% } else if (i.status === 'returned') { %>
+              <small class="pw-item-cancelled">Returned</small>
+            <% } else if (['placed', 'confirmed'].includes(order.status)) { %>
+              <button
+                type="button"
+                class="pw-order-btn danger pw-cancel-item"
+                data-item-index="<%= index %>"
+              >
+                <i data-lucide="x" class="ic ic-sm"></i> CANCEL ITEM
+              </button>
+            <% } %>
+          </div>
+
+          <strong>
+            ₹<%= i.lineTotal.toLocaleString('en-IN') %>
+          </strong>
+        </div>
+      <% }); %>
+
+      <div style="margin-top:10px">
+        <div class="pw-sum-row">
+          <span>Subtotal</span>
+          <span>₹<%= order.subtotal.toLocaleString('en-IN') %></span>
+        </div>
+
+        <% if (order.offerDiscount > 0) { %>
+          <div class="pw-sum-row">
+            <span>Offer Discount</span>
+            <span>−₹<%= order.offerDiscount.toLocaleString('en-IN') %></span>
+          </div>
+        <% } %>
+
+        <% if (order.couponDiscount > 0) { %>
+          <div class="pw-sum-row">
+            <span>
+              Coupon Discount<%= order.couponCode ? ' (' + order.couponCode + ')' : '' %>
+            </span>
+            <span>
+              −₹<%= order.couponDiscount.toLocaleString('en-IN') %>
+            </span>
+          </div>
+        <% } %>
+
+        <div class="pw-sum-row">
+          <span>Shipping (<%= order.deliveryOption %>)</span>
+          <span>
+            <%= order.shippingCharge
+              ? '₹' + order.shippingCharge.toLocaleString('en-IN')
+              : 'FREE'
+            %>
+          </span>
+        </div>
+
+        <div class="pw-sum-row total">
+          <span>Total</span>
+          <span>₹<%= order.total.toLocaleString('en-IN') %></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="pw-detail-grid">
+      <div class="pw-order-card">
+        <h3>Customer Information</h3>
+        <p>
+          <strong><%= (order.user && order.user.name) || order.address.fullName %></strong><br>
+          <% if (order.user && order.user.email) { %>
+            <%= order.user.email %><br>
+          <% } %>
+          <%= order.address.phone %>
+        </p>
+
+        <h3>Delivery address</h3>
+        <p>
+          <strong><%= order.address.fullName %></strong><br>
+          <%= order.address.house %>, <%= order.address.street %><br>
+          <%= order.address.area %><%= order.address.landmark ? ', ' + order.address.landmark : '' %>, <%= order.address.city %>,
+          <%= order.address.state %> <%= order.address.pincode %><br>
+          <%= order.address.country %> · <%= order.address.phone %>
+        </p>
+
+        <h3>Payment</h3>
+        <p>
+          <%= order.paymentMethod === 'cod' ? 'Cash on Delivery' : order.paymentMethod.toUpperCase() %> ·
+          <%= order.paymentStatus === 'paid'
+            ? 'Paid'
+            : 'Pending (Payment due on delivery)'
+          %>
+        </p>
+
+        <% if (order.status === 'cancelled' || order.cancellationReason) { %>
+          <h3>Cancellation Information</h3>
+          <p>
+            <% if (order.cancelledAt) { %>
+              Cancelled on <%= new Date(order.cancelledAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) %><br>
+            <% } %>
+            <%= order.cancellationReason ? 'Reason: ' + order.cancellationReason : 'Cancelled without a note.' %>
+          </p>
+        <% } %>
+
+        <% if (order.returnReason) { %>
+          <h3>Return Information</h3>
+          <p>
+            Status: <strong><%= order.status.replace(/_/g, ' ') %></strong><br>
+            <% if (order.returnRequestedAt) { %>
+              Requested on <%= new Date(order.returnRequestedAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) %><br>
+            <% } %>
+            Reason: “<%= order.returnReason %>”
+          </p>
+        <% } %>
+      </div>
+
+      <div class="pw-order-card">
+        <h3>Order timeline</h3>
+        <ul class="pw-timeline">
+          <% order.statusHistory.forEach((h) => { %>
+            <li>
+              <strong><%= h.status.replace(/_/g, ' ') %></strong>
+              <small style="color:#777">
+                <%= new Date(h.at).toLocaleString('en-IN', {
+                  day: '2-digit',
+                  month: 'short',
+                  hour: '2-digit',
+                  minute: '2-digit'
+                }) %>
+              </small>
+
+              <% if (h.note) { %>
+                <br><small><%= h.note %></small>
+              <% } %>
+            </li>
+          <% }); %>
+        </ul>
+      </div>
+    </div>
+
+    <div class="pw-order-foot">
+      <a class="pw-order-btn secondary" href="/my-orders">
+        <i data-lucide="arrow-left" class="ic ic-sm"></i> ALL ORDERS
+      </a>
+
+      <a
+        class="pw-order-btn secondary"
+        href="/orders/<%= order._id %>/invoice"
+      >
+        <i data-lucide="download" class="ic ic-sm"></i> DOWNLOAD INVOICE
+      </a>
+
+      <% if (['placed', 'confirmed'].includes(order.status)) { %>
+        <button
+          type="button"
+          class="pw-order-btn danger"
+          id="cancelOrderBtn"
+        >
+          <i data-lucide="circle-x" class="ic ic-sm"></i> CANCEL ORDER
+        </button>
+      <% } %>
+
+      <% if (order.status === 'delivered') { %>
+        <button
+          type="button"
+          class="pw-order-btn"
+          id="showReturnBtn"
+        >
+          <i data-lucide="rotate-ccw" class="ic ic-sm"></i> REQUEST RETURN
+        </button>
+      <% } %>
+    </div>
+
+    <% if (['placed', 'confirmed'].includes(order.status)) { %>
+      <div class="pw-order-card pw-inline-form" id="cancelReasonBox" hidden>
+        <h3>Cancellation reason (optional)</h3>
+        <textarea
+          id="cancelReason"
+          maxlength="300"
+          placeholder="Tell us why you want to cancel"
+        ></textarea>
+        <button type="button" class="pw-order-btn danger" id="confirmCancelBtn">
+          <i data-lucide="circle-x" class="ic ic-sm"></i> CONFIRM CANCELLATION
+        </button>
+      </div>
+    <% } %>
+
+    <% if (order.status === 'delivered') { %>
+      <div class="pw-order-card pw-inline-form" id="returnBox" hidden style="margin-top:16px">
+        <h3>Why are you returning this order?</h3>
+        <textarea
+          id="returnReason"
+          maxlength="300"
+          placeholder="Please tell us what went wrong (at least 10 characters)"
+        ></textarea>
+        <div style="margin-top:10px">
+          <button type="button" class="pw-order-btn" id="submitReturnBtn">
+            <i data-lucide="send" class="ic ic-sm"></i> SEND RETURN REQUEST
+          </button>
+        </div>
+      </div>
+    <% } %>
+
+    <% if (order.status === 'return_requested') { %>
+      <p class="pw-notice pw-notice-info" style="margin-top:16px">
+        <span>
+          Your return request is being reviewed: “<%= order.returnReason %>”
+        </span>
+      </p>
+    <% } %>
+
+  </main>
+
+  <!-- Designed confirmation modal (replaces browser confirm/prompt) -->
+  <div class="pw-confirm-overlay" id="orderConfirmModal" hidden>
+    <div class="pw-confirm-modal" id="pwConfirmBox" role="alertdialog" aria-modal="true" aria-labelledby="pwConfirmTitle">
+      <button type="button" class="pw-confirm-close" id="pwConfirmClose" aria-label="Close"><i data-lucide="x"></i></button>
+      <div class="pw-confirm-icon" id="pwConfirmIcon" aria-hidden="true"><i data-lucide="triangle-alert" class="ic ic-lg"></i></div>
+      <h2 id="pwConfirmTitle"></h2>
+      <p id="pwConfirmText"></p>
+      <div class="pw-confirm-field" id="pwConfirmField" hidden>
+        <label for="pwConfirmReason" id="pwConfirmReasonLabel"></label>
+        <textarea id="pwConfirmReason" maxlength="300"></textarea>
+      </div>
+      <div class="pw-confirm-actions">
+        <button type="button" id="pwConfirmCancel">Keep order</button>
+        <button type="button" id="pwConfirmOk">Yes, cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <%- include("partials/footer") %>
+  <script src="/user/js/main.js" defer></script>
+  <script src="/user/js/orders.js" defer></script>
+</body>
+</html>

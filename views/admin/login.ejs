@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Admin Login | Perfume World</title>
+
+  <link rel="stylesheet" href="/admin/css/admin.css">
+</head>
+
+<body class="admin-auth-body">
+
+  <main class="admin-login-page">
+
+    <div class="admin-login-label">ADMIN LOGIN</div>
+
+    <section class="admin-login-container">
+
+      <!-- LEFT BRANDING PANEL -->
+      <div class="admin-login-left">
+
+        <a href="/" class="admin-brand">
+          ✦ PERFUME WORLD
+        </a>
+
+        <div class="admin-brand-content">
+          <h1>Admin Control Panel</h1>
+
+          <p>
+            The definitive interface for managing premium fragrance
+            collections, orchestrating orders, and overseeing
+            Perfume World operations with unparalleled precision.
+          </p>
+        </div>
+
+        <!-- PERFUME VISUAL -->
+        <div class="admin-perfume-visual">
+
+          <div class="admin-perfume-bottle">
+            <div class="admin-bottle-cap"></div>
+            <div class="admin-bottle-logo">PW</div>
+          </div>
+
+          <p class="admin-system-title">SYSTEM STATUS</p>
+
+          <span class="admin-system-status">
+            <i></i>
+            All services operational
+          </span>
+
+        </div>
+
+        <!-- FEATURES -->
+        <div class="admin-feature-list">
+
+          <div class="admin-feature">
+            <span><i data-lucide="lock"></i></span>
+            <p>Encrypted</p>
+          </div>
+
+          <div class="admin-feature">
+            <span><i data-lucide="refresh-cw"></i></span>
+            <p>Real-time</p>
+          </div>
+
+          <div class="admin-feature">
+            <span><i data-lucide="zap"></i></span>
+            <p>Ultra-fast</p>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- RIGHT LOGIN PANEL -->
+      <div class="admin-login-right">
+
+        <div class="admin-login-content">
+
+          <div class="admin-login-heading">
+            <h2>Welcome Back,<br>Admin</h2>
+
+            <p>
+              Sign in to access your admin dashboard.
+            </p>
+          </div>
+
+          <!-- LOGIN FORM -->
+          <form id="adminLoginForm" class="admin-login-form" action="/admin/login" method="POST">
+
+            <!-- EMAIL -->
+            <div class="admin-input-group">
+
+              <input
+                type="email"
+                id="adminEmail"
+                name="email"
+                placeholder="Admin Email"
+                autocomplete="username"
+                required
+              >
+
+              <span class="admin-input-icon">✉</span>
+
+            </div>
+
+            <!-- PASSWORD -->
+            <div class="admin-input-group">
+
+              <input
+                type="password"
+                id="adminPassword"
+                name="password"
+                placeholder="Admin Password"
+                autocomplete="current-password"
+                required
+              >
+
+              <button
+                type="button"
+                id="toggleAdminPassword"
+                class="admin-password-toggle"
+                aria-label="Show password"
+              >
+                <i data-lucide="eye"></i>
+              </button>
+
+            </div>
+
+            <!-- OPTIONS -->
+            <div class="admin-login-options">
+
+              <label class="admin-remember">
+                <input
+                  type="checkbox"
+                  id="rememberAdmin"
+                  name="remember"
+                >
+
+                <span>Remember Me</span>
+              </label>
+
+              <a href="/admin/forgot-password">
+                Forgot Password?
+              </a>
+
+            </div>
+
+            <!-- SIGN IN -->
+            <button type="submit" class="admin-signin-btn">
+              Sign In <span>→</span>
+            </button>
+
+            <p
+              id="adminLoginMessage"
+              class="admin-login-message"
+              role="alert"
+            ></p>
+
+          </form>
+
+          <!-- SECURITY CARD -->
+          <div class="admin-security-card">
+
+            <div class="admin-security-icon">
+              ✦
+            </div>
+
+            <div class="admin-security-text">
+
+              <strong>Secure Authentication</strong>
+
+              <span>Protected admin access</span>
+
+            </div>
+
+            <span class="admin-protected-badge">
+              <i data-lucide="shield"></i> PROTECTED ACCESS
+            </span>
+
+          </div>
+
+        </div>
+
+        <!-- FOOTER -->
+        <footer class="admin-login-footer">
+
+          <span>
+            © 2026 PERFUME WORLD. ALL RIGHTS RESERVED.
+          </span>
+
+          <div>
+            <a href="#">Privacy</a>
+            <a href="#">Terms</a>
+            <a href="#">Support</a>
+          </div>
+
+          <small>v1.0.0</small>
+
+        </footer>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <script src="/admin/js/admin.js"></script>
+
+</body>
+</html>

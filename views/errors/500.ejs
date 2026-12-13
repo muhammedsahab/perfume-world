@@ -1,0 +1,8 @@
+<%- include("error", {
+  code: 500,
+  eyebrow: "SOMETHING WENT WRONG",
+  heading: "We couldn't complete that request",
+  message: "Something went wrong on our side. Please try again in a moment. If the problem continues, contact support.",
+  homeUrl: typeof homeUrl !== "undefined" ? homeUrl : "/",
+  homeLabel: typeof homeLabel !== "undefined" ? homeLabel : "BACK TO HOME"
+}) %>

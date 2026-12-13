@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Verify Email | Perfume World</title>
+
+  <link rel="stylesheet" href="/user/css/style.css">
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+  >
+  <link rel="stylesheet" href="/user/css/feedback.css">
+</head>
+
+<body class="auth-body">
+
+  <main class="auth-container">
+
+    <!-- Left Side -->
+    <section class="auth-image login-image">
+      <div class="auth-image-content">
+        <span>PERFUME WORLD</span>
+
+        <h1>
+          A World of<br>
+          <i>Luxury Scents</i>
+        </h1>
+
+        <p>
+          Every fragrance tells a story. Discover yours with Perfume World.
+        </p>
+      </div>
+    </section>
+
+    <!-- Right Side -->
+    <section class="auth-form-section">
+
+      <div class="otp-content">
+
+        <a href="/signup" class="otp-back-link">
+          <i data-lucide="arrow-left" class="ic"></i>
+          Back
+        </a>
+
+        <div class="otp-icon">
+          <i data-lucide="mail" class="ic"></i>
+        </div>
+
+        <h1>Verify Your Email</h1>
+
+        <p class="otp-description">
+          We've sent a verification code to
+
+          <strong id="otpEmail">
+            <%= typeof email !== "undefined" && email ? email : "your email address" %>
+          </strong>.
+
+          Please enter the code below.
+        </p>
+
+        <form
+          id="verifyOtpForm"
+          action="/verify-otp"
+          method="POST"
+        >
+
+          <!-- Email -->
+          <input
+            type="hidden"
+            name="email"
+            value="<%= typeof email !== 'undefined' ? email : '' %>"
+          >
+
+          <!-- Server Error -->
+          <% if (typeof error !== "undefined" && error) { %>
+            <div
+              class="auth-server-error"
+              id="verifyOtpServerError"
+              role="alert"
+            >
+              <i data-lucide="circle-alert" class="ic"></i>
+              <span><%= error %></span>
+            </div>
+          <% } %>
+
+          <!-- The six boxes are combined into this single field by /user/js/otp.js -->
+          <input type="hidden" name="otp" id="otpValue" value="">
+
+          <!-- OTP Inputs -->
+          <div class="otp-inputs">
+
+            <input
+              type="text"
+              data-otp-digit
+              maxlength="1"
+              inputmode="numeric"
+              pattern="[0-9]"
+              autocomplete="one-time-code"
+              aria-label="OTP digit 1"
+              required
+            >
+
+            <input
+              type="text"
+              data-otp-digit
+              maxlength="1"
+              inputmode="numeric"
+              pattern="[0-9]"
+              autocomplete="off"
+              aria-label="OTP digit 2"
+              required
+            >
+
+            <input
+              type="text"
+              data-otp-digit
+              maxlength="1"
+              inputmode="numeric"
+              pattern="[0-9]"
+              autocomplete="off"
+              aria-label="OTP digit 3"
+              required
+            >
+
+            <input
+              type="text"
+              data-otp-digit
+              maxlength="1"
+              inputmode="numeric"
+              pattern="[0-9]"
+              autocomplete="off"
+              aria-label="OTP digit 4"
+              required
+            >
+
+            <input
+              type="text"
+              data-otp-digit
+              maxlength="1"
+              inputmode="numeric"
+              pattern="[0-9]"
+              autocomplete="off"
+              aria-label="OTP digit 5"
+              required
+            >
+
+            <input
+              type="text"
+              data-otp-digit
+              maxlength="1"
+              inputmode="numeric"
+              pattern="[0-9]"
+              autocomplete="off"
+              aria-label="OTP digit 6"
+              required
+            >
+
+          </div>
+
+          <p
+            id="otpFeedback"
+            class="otp-feedback"
+            aria-live="polite"
+          ></p>
+
+          <button type="submit" class="auth-submit">
+            VERIFY EMAIL
+          </button>
+
+        </form>
+
+        <!-- Resend OTP -->
+        <div
+          class="otp-resend"
+          id="otpResendContainer"
+          data-cooldown="<%= typeof remainingCooldown !== 'undefined' ? Math.max(0, Number(remainingCooldown) || 0) : 0 %>"
+        >
+
+          <p>Didn't receive the code?</p>
+
+          <button
+            type="button"
+            id="resendOtpBtn"
+            <%
+              if (
+                typeof remainingCooldown !== "undefined" &&
+                Number(remainingCooldown) > 0
+              ) {
+            %>
+              disabled
+            <% } %>
+          >
+
+            <% if (
+              typeof remainingCooldown !== "undefined" &&
+              Number(remainingCooldown) > 0
+            ) { %>
+
+              Resend OTP (
+              <span id="otpTimer"><%= Math.max(0, Number(remainingCooldown) || 0) %></span>s
+              )
+
+            <% } else { %>
+
+              Resend OTP
+
+            <% } %>
+
+          </button>
+
+        </div>
+
+        <p class="otp-footer">
+          Having trouble?
+          <a href="/contact">Contact Support</a>
+        </p>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <script src="/user/js/main.js" defer></script>
+  <script src="/user/js/otp.js" defer></script>
+
+  <!-- Lucide icons (same library/version as the admin side) -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>
+    window.refreshIcons = function () { try { if (window.lucide) window.lucide.createIcons(); } catch (e) {} };
+  </script>
+</body>
+</html>

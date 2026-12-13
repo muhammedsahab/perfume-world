@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify OTP | Perfume World</title>
+  <link rel="stylesheet" href="/admin/css/admin.css">
+</head>
+
+<body
+  class="admin-auth-body"
+  data-admin-email="<%= typeof email !== 'undefined' ? email : '' %>"
+  data-remaining-seconds="<%= typeof remainingSeconds !== 'undefined' ? Math.max(0, parseInt(remainingSeconds, 10) || 0) : 0 %>"
+  data-remaining-cooldown="<%= typeof remainingCooldown !== 'undefined' ? Math.max(0, parseInt(remainingCooldown, 10) || 0) : 0 %>"
+>
+
+  <main class="admin-otp-page">
+
+    <div class="admin-auth-label">ADMIN VERIFICATION</div>
+
+    <section class="admin-otp-container">
+
+      <!-- LEFT PANEL -->
+      <div class="admin-otp-left">
+
+        <a href="/admin/login" class="admin-otp-brand">
+          ✦ Perfume World
+        </a>
+
+        <div class="admin-otp-left-content">
+          <h1>Admin Control Panel</h1>
+          <p>
+            A secure environment for managing your luxury fragrance
+            collections and overseeing your business operations.
+          </p>
+        </div>
+
+        <div class="admin-otp-decoration">
+          <div class="admin-otp-circle">PW</div>
+          <span>PREMIUM ADMIN ACCESS</span>
+        </div>
+
+        <div class="admin-otp-left-footer">
+          SECURE • PRIVATE • PROTECTED
+        </div>
+
+      </div>
+
+      <!-- RIGHT PANEL -->
+      <div class="admin-otp-right">
+
+        <div class="admin-otp-card">
+
+          <div class="admin-otp-icon">✉</div>
+
+          <p class="admin-otp-eyebrow">EMAIL VERIFICATION</p>
+
+          <h2>Verify Your Identity</h2>
+
+          <p class="admin-otp-description">
+            We've sent a 6-digit verification code to your registered
+            admin email address.
+          </p>
+
+          <div class="admin-otp-email">
+            <span id="adminOtpEmail"><%= typeof email !== 'undefined' && email ? email : 'your admin email' %></span>
+            <a href="/admin/forgot-password">Change Email</a>
+          </div>
+
+          <form id="adminOtpForm">
+
+            <label class="admin-otp-label">
+              ENTER VERIFICATION CODE
+            </label>
+
+            <div class="admin-otp-inputs">
+
+              <input type="text" maxlength="1" inputmode="numeric" class="admin-otp-box" autocomplete="one-time-code">
+              <input type="text" maxlength="1" inputmode="numeric" class="admin-otp-box">
+              <input type="text" maxlength="1" inputmode="numeric" class="admin-otp-box">
+              <input type="text" maxlength="1" inputmode="numeric" class="admin-otp-box">
+              <input type="text" maxlength="1" inputmode="numeric" class="admin-otp-box">
+              <input type="text" maxlength="1" inputmode="numeric" class="admin-otp-box">
+
+            </div>
+
+            <div class="admin-otp-timer-row">
+              <span>Code expires in</span>
+              <strong id="adminOtpTimer">05:00</strong>
+            </div>
+
+            <button type="submit" class="admin-otp-verify-btn">
+              VERIFY CODE <span>→</span>
+            </button>
+
+            <p id="adminOtpMessage" class="admin-otp-message"></p>
+
+          </form>
+
+          <div class="admin-otp-resend">
+            <span>Didn't receive the code?</span>
+            <button type="button" id="adminResendOtp" disabled>
+              Resend Code
+            </button>
+          </div>
+
+          <a href="/admin/login" class="admin-otp-back">
+            ← Back to Login
+          </a>
+
+        </div>
+
+        <footer class="admin-otp-footer">
+          © 2026 PERFUME WORLD. ALL RIGHTS RESERVED.
+        </footer>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <script src="/admin/js/admin.js"></script>
+
+</body>
+</html>

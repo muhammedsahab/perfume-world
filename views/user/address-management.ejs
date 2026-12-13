@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Delivery Addresses | Perfume World</title>
+  <link rel="stylesheet" href="/user/css/style.css">
+</head>
+
+<body>
+
+  <%- include("partials/navbar", { activePage: "" }) %>
+
+    <main class="address-management-page">
+
+      <div class="address-breadcrumb">
+        <a href="/">Home</a> /
+        <a href="#">My Account</a> /
+        <span>Delivery Addresses</span>
+      </div>
+
+      <div class="address-page-heading">
+        <div>
+          <h1>My Delivery Addresses</h1>
+          <p>Manage your saved delivery addresses for a faster and more convenient checkout experience.</p>
+        </div>
+
+        <a href="/add-address" class="add-address-main-btn">
+          + ADD NEW ADDRESS
+        </a>
+      </div>
+
+      <% if (typeof success !== 'undefined' && success) { %>
+        <div class="address-alert-banner success" style="margin-bottom: 24px;">
+          <span><%= success %></span>
+        </div>
+      <% } %>
+
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="address-alert-banner error" style="margin-bottom: 24px;">
+          <span><%= error %></span>
+        </div>
+      <% } %>
+
+      <div class="address-management-layout">
+
+
+        <!-- SAVED ADDRESSES -->
+        <section class="saved-addresses-section">
+
+          <div id="savedAddressList">
+
+            <% if (addresses && addresses.length> 0) { %>
+
+              <% addresses.forEach((address)=> { %>
+
+                <div class="saved-address-card">
+
+                  <div class="saved-address-header">
+                    <span class="address-type-badge">
+                      <%= address.addressType %>
+                    </span>
+
+                    <% if (address.isDefault) { %>
+                      <span class="default-address-badge">DEFAULT</span>
+                      <% } %>
+                  </div>
+
+                  <h3>
+                    <%= address.fullName %>
+                  </h3>
+                  <p>
+                    <%= address.house %>
+                  </p>
+                  <p>
+                    <%= address.street %>
+                  </p>
+                  <p>
+                    <%= address.area %>
+                  </p>
+
+                  <% if (address.landmark) { %>
+                    <p>Near: <%= address.landmark %>
+                    </p>
+                    <% } %>
+
+                      <p>
+                        <%= address.city %>, <%= address.state %> -
+                            <%= address.pincode %>
+                      </p>
+
+                      <p>
+                        <%= address.country %>
+                      </p>
+
+                      <div class="saved-address-contact">
+                        <p><i data-lucide="phone" class="ic ic-sm"></i> <%= address.phone %>
+                        </p>
+
+                        <% if (address.alternatePhone) { %>
+                          <p>Alternate: <%= address.alternatePhone %>
+                          </p>
+                          <% } %>
+
+                            <% if (address.email) { %>
+                              <p>
+                                <%= address.email %>
+                              </p>
+                              <% } %>
+                      </div>
+
+                      <div class="saved-address-actions">
+
+                        <a href="/edit-address/<%= address._id %>" class="address-edit-btn">
+                            <i data-lucide="pencil" class="ic ic-sm"></i> EDIT
+                        </a>
+
+                        <% if (!address.isDefault) { %>
+                          <form method="POST" action="/set-default-address/<%= address._id %>">
+                            <button type="submit" class="address-default-btn">
+                              <i data-lucide="map-pin" class="ic ic-sm"></i> SET AS DEFAULT
+                            </button>
+                          </form>
+                          <% } %>
+
+                            <form method="POST" action="/delete-address/<%= address._id %>" class="address-delete-form"
+                              data-address-label="<%= address.fullName %>, <%= address.house %>, <%= address.city %> <%= address.pincode %>">
+                              <button type="submit" class="address-delete-btn">
+                                <i data-lucide="trash-2" class="ic ic-sm"></i> DELETE
+                              </button>
+                            </form>
+
+                      </div>
+                </div>
+
+                <% }); %>
+
+                  <% } %>
+
+          </div>
+
+          <!-- EMPTY STATE -->
+          <div class="address-empty-state" id="addressEmptyState" <%=addresses && addresses.length> 0 ? "hidden" : ""
+            %>>
+
+            <div class="address-empty-icon"><i data-lucide="map-pin" class="ic ic-xl"></i></div>
+            <h2>No Saved Addresses</h2>
+            <p>You haven't added any delivery addresses yet.</p>
+
+            <a href="/add-address" class="add-address-main-btn">
+              + ADD YOUR FIRST ADDRESS
+            </a>
+
+          </div>
+
+        </section>
+
+
+        <!-- RIGHT SIDEBAR -->
+        <aside class="address-sidebar">
+
+          <section class="delivery-tips-card">
+            <h2><i data-lucide="lightbulb" class="ic"></i> Delivery Tips</h2>
+
+            <div class="delivery-tip">
+              <span><i data-lucide="check" class="ic ic-sm"></i></span>
+              <div>
+                <strong>Verify Phone Number</strong>
+                <p>Ensure your phone number is correct for smooth delivery coordination.</p>
+              </div>
+            </div>
+
+            <div class="delivery-tip">
+              <span><i data-lucide="check" class="ic ic-sm"></i></span>
+              <div>
+                <strong>Add Landmarks</strong>
+                <p>Include a nearby landmark or building name to make delivery easier.</p>
+              </div>
+            </div>
+
+            <div class="delivery-tip">
+              <span><i data-lucide="check" class="ic ic-sm"></i></span>
+              <div>
+                <strong>Office Hours</strong>
+                <p>For work addresses, specify delivery availability to avoid missed deliveries.</p>
+              </div>
+            </div>
+
+          </section>
+
+          <section class="address-store-card">
+            <div class="address-store-overlay">
+              <span class="store-location-icon"><i data-lucide="map-pin" class="ic ic-lg"></i></span>
+              <h3>Store Locator</h3>
+              <p>VISIT US IN PERSON</p>
+            </div>
+          </section>
+
+        </aside>
+
+      </div>
+
+    </main>
+
+
+    <!-- DELETE ADDRESS MODAL -->
+    <div class="address-delete-modal" id="deleteAddressModal" hidden>
+
+      <div class="address-delete-dialog">
+
+        <button type="button" class="address-modal-close" id="closeAddressModal" aria-label="Close"><i data-lucide="x" class="ic"></i></button>
+
+        <div class="address-delete-icon"><i data-lucide="trash-2" class="ic ic-lg"></i></div>
+
+        <h2>Delete Address?</h2>
+
+        <p class="address-delete-description">
+          This action is permanent and cannot be undone.
+        </p>
+
+        <div class="delete-address-preview" id="deleteAddressPreview">
+        </div>
+
+        <div class="address-delete-warning">
+          <i data-lucide="triangle-alert" class="ic ic-sm"></i> This address will be removed from your saved delivery addresses.
+        </div>
+
+        <div class="address-delete-actions">
+          <button type="button" id="cancelAddressDelete">
+            Cancel
+          </button>
+
+          <button type="button" id="confirmAddressDelete">
+            Delete Address
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+
+    <%- include("partials/footer") %>
+
+      <script src="/user/js/main.js" defer></script>
+
+</body>
+
+</html>

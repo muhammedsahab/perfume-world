@@ -1,0 +1,114 @@
+<% const adminPage = typeof activeAdminPage !== 'undefined' ? activeAdminPage : ''; %>
+<aside class="sidebar" id="sidebar">
+
+  <div class="sidebar-brand">
+    <div class="brand-logo">PW</div>
+    <div class="brand-text">
+      <h2>PERFUME WORLD</h2>
+      <span>ADMIN CONSOLE</span>
+    </div>
+    <button type="button" class="sidebar-close" id="sidebarClose" aria-label="Close menu"><i data-lucide="x"></i></button>
+  </div>
+
+  <form class="sidebar-search" method="GET" action="/admin/orders" role="search">
+    <i data-lucide="search"></i>
+    <input type="search" id="sidebarQuickSearch" name="q" maxlength="60" placeholder="Quick search..." aria-label="Quick search orders">
+    <small>⌘K</small>
+  </form>
+  <script>
+    document.addEventListener("keydown", function (event) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        document.getElementById("sidebarQuickSearch")?.focus();
+      }
+    });
+  </script>
+
+  
+<nav class="sidebar-nav">
+  <p class="nav-heading">MANAGEMENT</p>
+
+  <a href="/admin/dashboard" class="nav-link <%= adminPage === 'dashboard' ? 'active' : '' %>">
+    <i data-lucide="layout-dashboard" class="nav-icon"></i>
+    <span>Dashboard</span>
+    <small class="sb-pill-live">Live</small>
+  </a>
+
+  <a href="/admin/products" class="nav-link <%= adminPage === 'products' ? 'active' : '' %>">
+    <i data-lucide="archive" class="nav-icon"></i>
+    <span>Products</span>
+    <% if (typeof sidebarBadges !== 'undefined' && sidebarBadges.products) { %><small><%= sidebarBadges.products %></small><% } %>
+  </a>
+
+  <a href="/admin/categories" class="nav-link <%= adminPage === 'categories' ? 'active' : '' %>">
+    <i data-lucide="shapes" class="nav-icon"></i>
+    <span>Categories</span>
+  </a>
+
+  <a href="/admin/orders" class="nav-link <%= adminPage === 'orders' ? 'active' : '' %>">
+    <i data-lucide="shopping-bag" class="nav-icon"></i>
+    <span>Orders</span>
+    <% if (typeof sidebarBadges !== 'undefined' && sidebarBadges.newOrders > 0) { %><small class="badge-yellow sb-pill-amber"><%= sidebarBadges.newOrders %> New</small><% } %>
+  </a>
+
+  <a href="/admin/returns" class="nav-link <%= adminPage === 'returns' ? 'active' : '' %>">
+    <i data-lucide="refresh-ccw" class="nav-icon"></i>
+    <span>Return</span>
+    <% if (typeof sidebarBadges !== 'undefined' && sidebarBadges.returns > 0) { %><small class="badge-red"><%= sidebarBadges.returns %></small><% } %>
+  </a>
+
+  <p class="nav-heading">ENGAGEMENT &amp; MARKETING</p>
+
+  <a href="/admin/reviews" class="nav-link <%= adminPage === 'reviews' ? 'active' : '' %>">
+    <i data-lucide="star" class="nav-icon"></i>
+    <span>Reviews</span>
+    <% if (typeof sidebarBadges !== 'undefined' && sidebarBadges.avgRating) { %><small class="badge-rating"><i data-lucide="star" class="sb-star"></i> <%= sidebarBadges.avgRating %></small><% } %>
+  </a>
+
+  <a href="/admin/offers" class="nav-link <%= adminPage === 'offers' ? 'active' : '' %>">
+    <i data-lucide="flame" class="nav-icon"></i>
+    <span>Offers</span>
+    <% if (typeof sidebarBadges !== 'undefined' && sidebarBadges.hasOffers) { %><span class="nav-dot" style="margin-left:auto" aria-label="Active offers"></span><% } %>
+  </a>
+
+  <a href="/admin/coupons" class="nav-link <%= adminPage === 'coupons' ? 'active' : '' %>">
+    <i data-lucide="ticket" class="nav-icon"></i>
+    <span>Coupons</span>
+  </a>
+
+  <p class="nav-heading">ADMINISTRATION</p>
+
+  <a href="/admin/users" class="nav-link <%= adminPage === 'users' ? 'active' : '' %>">
+    <i data-lucide="users" class="nav-icon"></i>
+    <span>Users</span>
+  </a>
+
+  <a href="/admin/analytics" class="nav-link <%= adminPage === 'analytics' ? 'active' : '' %>">
+    <i data-lucide="chart-no-axes-combined" class="nav-icon"></i>
+    <span>Analytics</span>
+    <% if (typeof sidebarBadges !== 'undefined' && sidebarBadges.analyticsDelta) { %><small class="badge-green"><%= sidebarBadges.analyticsDelta %></small><% } %>
+  </a>
+</nav>
+
+
+  <div class="sidebar-bottom">
+    <% if (typeof currentAdmin !== 'undefined' && currentAdmin) { %>
+      <div class="sidebar-user">
+        <span class="sidebar-user-avatar">
+          <% if (currentAdmin.profileImage) { %><img src="<%= currentAdmin.profileImage %>" alt=""><% } else { %><%= (currentAdmin.name || 'A').charAt(0).toUpperCase() %><% } %>
+          <span class="sb-online" aria-hidden="true"></span>
+        </span>
+        <div class="sidebar-user-info">
+          <strong><%= currentAdmin.name %></strong>
+          <span>Administrator</span>
+        </div>
+        <i data-lucide="chevrons-up-down" class="user-more" aria-hidden="true"></i>
+      </div>
+    <% } %>
+
+    <form action="/admin/logout" method="POST">
+      <button type="submit" class="sidebar-logout"><i data-lucide="log-out"></i> Logout <small>END SESSION</small></button>
+    </form>
+  </div>
+
+</aside>

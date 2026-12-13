@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/admin/css/admin.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <%- include("partials/sidebar") %>
+    <main class="main-content">
+      <%- include("partials/topbar") %>
+      <div class="user-management-content">
+        <section class="um-page-header"><div><h1>Customer Reviews</h1><p>Hide inappropriate reviews. Hidden reviews disappear from the store and from product ratings.</p></div></section>
+        <form method="GET" action="/admin/reviews" class="um-filter-panel">
+          <div class="um-filter-field um-search-field"><label for="rq">PRODUCT</label><div class="um-input-wrap"><span><i data-lucide="search"></i></span><input type="text" id="rq" name="q" maxlength="60" value="<%= filters.q %>" placeholder="Search by product name..."></div></div>
+          <div class="um-filter-field"><label for="rr">RATING</label><select id="rr" name="rating"><option value="">All</option><% [5,4,3,2,1].forEach((n) => { %><option value="<%= n %>" <%= filters.rating === n ? 'selected' : '' %>><%= n %> stars</option><% }); %></select></div>
+          <div class="um-filter-field"><label for="rv">VISIBILITY</label><select id="rv" name="visibility"><option value="">All</option><option value="visible" <%= filters.visibility === 'visible' ? 'selected' : '' %>>Visible</option><option value="hidden" <%= filters.visibility === 'hidden' ? 'selected' : '' %>>Hidden</option></select></div>
+          <div class="um-filter-buttons"><button type="submit">Search</button><% if (filters.q || filters.rating || filters.visibility) { %><a href="<%= clearUrl %>" class="pw-clear-link">Clear</a><% } %></div>
+        </form>
+        <section class="um-table-card">
+          <div class="um-table-scroll">
+            <table class="um-users-table" id="reviewTable"><thead><tr><th>PRODUCT</th><th>CUSTOMER</th><th>RATING</th><th>REVIEW</th><th>STATUS</th><th></th></tr></thead><tbody>
+              <% reviews.forEach((r) => { %>
+                <tr data-id="<%= r._id %>">
+                  <td><%= r.product ? r.product.name : 'Deleted product' %></td>
+                  <td><%= r.user ? r.user.name : 'Customer' %></td>
+                  <td><i data-lucide="star" class="pw-star-on"></i> <%= r.rating %></td>
+                  <td style="max-width:320px"><%= r.comment %></td>
+                  <td><span class="um-status <%= r.isHidden ? 'pw-status-unlisted' : 'pw-status-listed' %>">● <%= r.isHidden ? 'Hidden' : 'Visible' %></span></td>
+                  <td class="um-row-actions"><button type="button" class="toggle-review" title="<%= r.isHidden ? 'Show review' : 'Hide review' %>"><%= r.isHidden ? '✓' : '⊘' %></button></td>
+                </tr>
+              <% }); %>
+            </tbody></table>
+            <% if (reviews.length === 0) { %><div class="pw-empty">No reviews found.</div><% } %>
+          </div>
+          <div class="um-pagination"><div class="um-pagination-info"><strong><%= pagination.total %></strong> reviews • Page <strong><%= pagination.page %></strong> of <strong><%= pagination.totalPages %></strong></div>
+            <div class="um-pagination-buttons"><a class="pw-page <%= pagination.hasPrev ? '' : 'disabled' %>" href="<%= pagination.hasPrev ? pagination.prevUrl : '#' %>"><i data-lucide="chevron-left"></i> Previous</a><a class="pw-page <%= pagination.hasNext ? '' : 'disabled' %>" href="<%= pagination.hasNext ? pagination.nextUrl : '#' %>">Next <i data-lucide="chevron-right"></i></a></div></div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div class="pw-toast-stack" id="toastStack" aria-live="polite"></div>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <script src="/admin/js/admin.js" defer></script>
+  <script src="/admin/js/admin-common.js" defer></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      document.getElementById("reviewTable").addEventListener("click", async function (e) {
+        var b = e.target.closest(".toggle-review"); if (!b) return;
+        b.disabled = true;
+        var r = await pwRequest("/admin/reviews/" + b.closest("tr").dataset.id + "/hide", { method: "PATCH" });
+        pwToast(r.message || (r.ok ? "Updated." : "Unable to update the review."), r.ok ? "success" : "error");
+        if (r.ok) setTimeout(function () { location.reload(); }, 600); else b.disabled = false;
+      });
+    });
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</body>
+</html>

@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>
+    <%= title %>
+  </title>
+  <link rel="stylesheet" href="/user/css/style.css">
+</head>
+
+<body>
+
+  <%- include("partials/navbar", { activePage: "shop" }) %>
+
+    <% if (flash) { %>
+      <div class="flash-banner <%= flash.type %>" role="alert">
+        <%= flash.message %>
+      </div>
+      <% } %>
+
+        <% const firstSellable=product.variants.find((v)=> v.isAvailable && v.stock > 0) ||
+          product.variants.find((v) => v.isAvailable) ||
+          product.variants[0];
+          %>
+          <% const noteCards=[['TOP NOTES', product.notes && product.notes.top, 'citrus' ], ['HEART NOTES', product.notes &&
+            product.notes.heart, 'heart' ], ['BASE NOTES', product.notes && product.notes.base, 'trees' ]].filter((n)=> n[1]);
+            %>
+            <% const specs=[['Concentration', product.concentration], ['Longevity', product.longevity], ['Projection',
+              product.projection], ['Scent Family', product.fragranceFamily], ['Gender', product.gender], ['Occasion',
+              product.occasion]].filter((r)=> r[1]); %>
+
+              <main class="product-details-page" id="productPage" data-product-id="<%= product._id %>"
+                data-max-quantity="<%= maxQuantity %>">
+
+                <!-- BREADCRUMB -->
+                <div class="product-breadcrumb">
+                  <a href="/">HOME</a> /
+                  <a href="/shop">SHOP</a> /
+                  <a href="/shop?category=<%= product.category.slug %>">
+                    <%= product.category.name.toUpperCase() %>
+                  </a> /
+                  <span>
+                    <%= product.name.toUpperCase() %>
+                  </span>
+                </div>
+
+                <!-- PRODUCT MAIN -->
+                <section class="product-main-section">
+
+                  <!-- IMAGE GALLERY -->
+                  <div class="product-gallery">
+
+                    <div class="product-thumbnails">
+                      <% product.images.forEach((image, index)=> { %>
+                        <button type="button" class="thumbnail <%= index === 0 ? 'active' : '' %>"
+                          data-image="<%= image.url %>">
+                          <img src="<%= image.thumbUrl || image.url %>" alt="<%= product.name %> view <%= index + 1 %>"
+                            loading="lazy">
+                        </button>
+                        <% }); %>
+                    </div>
+
+                    <div class="product-main-image" id="zoomContainer">
+                      <span class="product-bestseller" id="discountBadge" <%=firstSellable &&
+                        firstSellable.discountPercent> 0 ? '' : 'hidden' %>><%= firstSellable ?
+                          firstSellable.discountPercent : 0 %>% OFF</span>
+                      <img id="mainProductImage" src="<%= product.images[0] ? product.images[0].url : product.image %>"
+                        alt="<%= product.name %>">
+                    </div>
+
+                  </div>
+
+                  <!-- PRODUCT INFORMATION -->
+                  <div class="product-information">
+
+                    <span class="product-brand">
+                      <%= product.brand.toUpperCase() %>
+                    </span>
+
+                    <h1>
+                      <%= product.name %>
+                    </h1>
+
+                    <% if (reviewData.total> 0) { %>
+                      <div class="product-rating">
+                        <span>
+                          <% for (let s = 1; s <= 5; s += 1) { %><i data-lucide="star" class="ic ic-sm <%= s <= Math.round(reviewData.average) ? 'ic-star-on' : 'ic-star-off' %>"></i><% } %>
+                        </span>
+                        <strong>
+                          <%= reviewData.average.toFixed(1) %>
+                        </strong>
+                        <small>(<%= reviewData.total %> Review<%= reviewData.total===1 ? '' : 's' %>)</small>
+                      </div>
+                      <% } %>
+
+                        <div class="product-price">
+                          <strong id="productPrice">₹<%= firstSellable ? firstSellable.unitPrice.toLocaleString('en-IN')
+                              : '—' %></strong>
+                          <del id="productMrp" <%=firstSellable && firstSellable.discountPercent> 0 ? '' : 'hidden' %>>₹
+                            <%= firstSellable ? firstSellable.price.toLocaleString('en-IN') : '' %></del>
+                          <span id="productDiscount" <%=firstSellable && firstSellable.discountPercent> 0 ? '' :
+                            'hidden' %>><%= firstSellable ? firstSellable.discountPercent : 0 %>% OFF</span>
+                        </div>
+
+                        <p class="product-description">
+                          <%= product.description %>
+                        </p>
+
+                        <% if (product.highlights && product.highlights.length) { %>
+                          <ul class="product-highlights">
+                            <% product.highlights.forEach((h)=> { %><li>
+                                <%= h %>
+                              </li>
+                              <% }); %>
+                          </ul>
+                          <% } %>
+
+                            <% if (coupons.length) { %>
+                              <div class="product-coupons" aria-label="Available offers">
+                                <% coupons.forEach((c)=> { %>
+                                  <span><strong>
+                                      <%= c.code %>
+                                    </strong> — <%= c.discountType==='percent' ? c.discountValue + '% off' : '₹' +
+                                      c.discountValue + ' off' %>
+                                      <% if (c.minPurchase) { %> on orders above ₹<%=
+                                          c.minPurchase.toLocaleString('en-IN') %>
+                                          <% } %></span>
+                                  <% }); %>
+                              </div>
+                              <% } %>
+
+                                <div class="product-size-selection">
+                                  <h4>Select Volume</h4>
+                                  <div class="size-options" id="variantOptions">
+                                    <% product.variants.forEach((v)=> {
+                                      const available = v.isAvailable && v.stock > 0;
+
+                                      const effectivePrice =
+                                      v.salePrice && v.salePrice < v.price ? v.salePrice : v.price; const
+                                        discountPercent=effectivePrice < v.price ? Math.round(((v.price -
+                                        effectivePrice) / v.price) * 100) : 0; %>
+
+                                        <button type="button"
+                                          class="<%= firstSellable && String(v._id) === String(firstSellable._id) ? 'selected' : '' %> <%= available ? '' : 'sold-out' %>"
+                                          data-variant-id="<%= v._id %>" data-price="<%= effectivePrice %>"
+                                          data-mrp="<%= v.price %>" data-discount="<%= discountPercent %>"
+                                          data-stock="<%= available ? v.stock : 0 %>" <%=available ? ''
+                                          : 'disabled aria-disabled="true"' %>
+                                          >
+                                          <%= v.size %>ml
+                                        </button>
+
+                                        <% }); %>
+                                  </div>
+                                </div>
+
+                                <div class="product-stock" id="productStock">
+                                  <span></span>
+                                  <b id="productStockText"></b>
+                                </div>
+
+                                <div class="product-purchase-actions">
+
+                                  <div class="quantity-selector">
+                                    <button type="button" id="decreaseQuantity"
+                                      aria-label="Decrease quantity"><i data-lucide="minus" class="ic ic-sm"></i></button>
+                                    <span id="productQuantity">1</span>
+                                    <button type="button" id="increaseQuantity"
+                                      aria-label="Increase quantity"><i data-lucide="plus" class="ic ic-sm"></i></button>
+                                  </div>
+
+                                  <button type="button" class="add-cart-btn" id="addProductToCart"><i data-lucide="shopping-cart" class="ic"></i> ADD TO CART</button>
+
+                                  <button type="button" class="product-wishlist-btn" id="productWishlist"
+                                    data-wishlist-toggle="<%= product._id %>" aria-pressed="<%= inWishlist %>"
+                                    aria-label="Add to wishlist">
+                                    <i data-lucide="heart" class="ic"></i>
+                                  </button>
+
+                                </div>
+
+                                <button type="button" class="buy-now-btn" id="buyProductNow"><i data-lucide="zap" class="ic"></i> BUY NOW</button>
+
+                                <div class="product-assurances">
+                                  <span><i data-lucide="truck" class="ic ic-sm"></i> Free Express Delivery</span>
+                                  <span><i data-lucide="shield-check" class="ic ic-sm"></i> 100% Authentic Guarantee</span>
+                                </div>
+
+                                <p class="product-feedback" id="productFeedback" role="status"></p>
+
+                  </div>
+                </section>
+
+                <% if (noteCards.length) { %>
+                  <!-- OLFACTORY JOURNEY -->
+                  <section class="olfactory-section">
+                    <div class="product-section-heading">
+                      <span>DISCOVER THE FRAGRANCE</span>
+                      <h2>The Olfactory Journey</h2>
+                    </div>
+                    <div class="notes-grid">
+                      <% noteCards.forEach((n)=> { %>
+                        <div class="note-card">
+                          <div class="note-icon">
+                            <i data-lucide="<%= n[2] %>" class="ic ic-lg"></i>
+                          </div>
+                          <h3>
+                            <%= n[0] %>
+                          </h3>
+                          <strong>
+                            <%= n[1] %>
+                          </strong>
+                        </div>
+                        <% }); %>
+                    </div>
+                  </section>
+                  <% } %>
+
+                    <% if (specs.length) { %>
+                      <!-- TECHNICAL SPECIFICATIONS -->
+                      <section class="technical-section">
+                        <div class="technical-intro">
+                          <span>PRODUCT INFORMATION</span>
+                          <h2>Technical Specifications</h2>
+                        </div>
+                        <div class="technical-table">
+                          <% specs.forEach((r)=> { %><div><strong>
+                                <%= r[0] %>
+                              </strong><span>
+                                <%= r[1] %>
+                              </span></div>
+                            <% }); %>
+                        </div>
+                      </section>
+                      <% } %>
+
+                        <!-- CUSTOMER REVIEWS -->
+                        
+<!-- CUSTOMER REVIEWS -->
+<section class="customer-reviews-section" id="reviews">
+
+  <div class="reviews-heading">
+    <div>
+      <span>CUSTOMER FEEDBACK</span>
+      <h2>Customer Experiences</h2>
+      <p>What customers say about <%= product.name %>.</p>
+    </div>
+
+    <% if (currentUser) { %>
+      <button type="button" id="openReviewForm" class="write-review-btn">
+        Write a Review
+      </button>
+    <% } %>
+  </div>
+
+  <!-- RATING SUMMARY -->
+  <div class="review-summary">
+
+    <div class="overall-rating">
+      <strong><%= reviewData.total ? reviewData.average.toFixed(1) : "0.0" %></strong>
+
+      <div class="summary-stars">
+        <% for (let s = 1; s <= 5; s += 1) { %><i data-lucide="star" class="ic <%= s <= Math.round(reviewData.average) ? 'ic-star-on' : 'ic-star-off' %>"></i><% } %>
+      </div>
+
+      <small>Overall Rating</small>
+      <small><%= reviewData.total %> Reviews</small>
+    </div>
+
+    <div class="rating-breakdown">
+      <% [5, 4, 3, 2, 1].forEach((star) => {
+        const row = reviewData.breakdown.find((b) => Number(b.star) === star);
+        const percent = row ? row.percent : 0;
+      %>
+        <div class="rating-row">
+          <strong><%= star %> Star</strong>
+
+          <div class="rating-bar">
+            <i style="width: <%= percent %>%"></i>
+          </div>
+
+          <small><%= percent %>%</small>
+        </div>
+      <% }); %>
+    </div>
+
+  </div>
+
+  <!-- REVIEW CARDS -->
+  <% if (reviewData.reviews.length > 0) { %>
+
+    <div class="customer-review-grid">
+
+      <% reviewData.reviews.forEach((r) => { %>
+
+        <article class="customer-review-card">
+
+          <div class="review-user">
+
+            <span>
+              <%= (r.user && r.user.name ? r.user.name : "C")
+                .split(" ")
+                .map((w) => w[0])
+                .join("")
+                .slice(0, 2)
+                .toUpperCase() %>
+            </span>
+
+            <div>
+              <strong><%= r.user ? r.user.name : "Customer" %></strong>
+              <small>Verified Buyer</small>
+            </div>
+
+            <time>
+              <%= new Date(r.createdAt).toLocaleDateString("en-IN") %>
+            </time>
+
+          </div>
+
+          <div class="review-stars">
+            <% for (let s = 1; s <= 5; s += 1) { %><i data-lucide="star" class="ic ic-sm <%= s <= r.rating ? 'ic-star-on' : 'ic-star-off' %>"></i><% } %>
+          </div>
+
+          <p><%= r.comment %></p>
+
+        </article>
+
+      <% }); %>
+
+    </div>
+
+  <% } else { %>
+
+    <p class="empty-reviews">
+      No reviews yet. Be the first to share your experience.
+    </p>
+
+  <% } %>
+
+  <!-- WRITE REVIEW FORM -->
+  <% if (currentUser) { %>
+
+    <div class="review-form" id="reviewForm" hidden>
+
+      <h3>Write a Review</h3>
+
+      <p>How would you rate this fragrance?</p>
+
+      <div class="star-rating" role="radiogroup" aria-label="Choose your rating">
+
+        <% [1, 2, 3, 4, 5].forEach((star) => { %>
+
+          <button
+            type="button"
+            class="rating-star"
+            data-rating="<%= star %>"
+            role="radio"
+            aria-checked="false"
+            aria-label="<%= star %> star<%= star > 1 ? 's' : '' %>"
+          ><i data-lucide="star" class="ic"></i></button>
+
+        <% }); %>
+
+      </div>
+
+      <input type="hidden" id="reviewRating" value="5">
+
+      <textarea
+        id="reviewComment"
+        rows="4"
+        maxlength="1000"
+        placeholder="Tell others what you think (at least 10 characters)"
+      ></textarea>
+
+      <button type="button" id="submitReview">
+        Submit Review
+      </button>
+
+    </div>
+
+  <% } else { %>
+
+    <p>
+      <a href="/login">Log in</a> to write a review.
+    </p>
+
+  <% } %>
+
+  <p id="reviewFeedback" class="review-feedback" role="status"></p>
+
+</section>
+
+
+                        <% if (related.length) { %>
+                          <!-- RELATED PRODUCTS -->
+                          <section class="related-products-section">
+                            <div class="related-heading">
+                              <div>
+                                <span>YOU MAY ALSO LIKE</span>
+                                <h2>Related Favorites</h2>
+                              </div>
+                            </div>
+                            <div class="related-products-grid" id="relatedProducts">
+                              <% related.forEach((p)=> { %>
+                                <a href="/products/<%= p._id %>" class="related-product-card">
+                                  <button type="button" class="related-wishlist-btn" data-wishlist-toggle="<%= p._id %>"
+                                          aria-label="Add to wishlist" aria-pressed="<%= wishlistIds.has(String(p._id)) %>">
+                                    <i data-lucide="heart" class="ic"></i>
+                                  </button>
+                                  <img src="<%= p.image %>" alt="<%= p.name %>" loading="lazy">
+                                  <span>
+                                    <%= p.brand.toUpperCase() %>
+                                  </span>
+                                  <h3>
+                                    <%= p.name %>
+                                  </h3>
+                                  <strong>
+                                    <% if (!p.inStock) { %>Sold out<% } else { %>₹<%=
+                                          p.startingPrice.toLocaleString('en-IN') %>
+                                          <% } %>
+                                  </strong>
+                                </a>
+                                <% }); %>
+                            </div>
+                          </section>
+                          <% } %>
+
+              </main>
+
+              <%- include("partials/footer") %>
+
+                <script src="/user/js/main.js" defer></script>
+                <script src="/user/js/store.js" defer></script>
+
+</body>
+
+</html>

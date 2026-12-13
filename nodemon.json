@@ -1,0 +1,22 @@
+{
+  "watch": [
+    "app.js",
+    "config",
+    "controllers",
+    "middlewares",
+    "models",
+    "routes",
+    "services",
+    "utils",
+    "validators"
+  ],
+  "ext": "js,json",
+  "ignore": [
+    "node_modules/**",
+    "public/**",
+    "views/**",
+    "uploads/**",
+    ".git/**"
+  ],
+  "delay": 1500
+}

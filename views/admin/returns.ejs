@@ -1,0 +1,73 @@
+<% const inr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN'); %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/admin/css/admin.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <%- include("partials/sidebar") %>
+    <main class="main-content">
+      <%- include("partials/topbar") %>
+      <div class="user-management-content">
+        <section class="um-page-header"><div><h1>Return Management</h1><p>Return requests from customers. Open an order to approve or reject a request.</p></div></section>
+
+        <form method="GET" action="/admin/returns" class="um-filter-panel">
+          <div class="um-filter-field um-search-field">
+            <label for="orderSearch">SEARCH</label>
+            <div class="um-input-wrap"><span><i data-lucide="search"></i></span><input type="text" id="orderSearch" name="q" maxlength="60" value="<%= filters.q %>" placeholder="Order number, customer name or email..."></div>
+          </div>
+          <div class="um-filter-field">
+            <label for="orderStatus">STATUS</label>
+            <select id="orderStatus" name="status">
+              <option value="">All</option>
+              <% statuses.forEach((s) => { %><option value="<%= s %>" <%= filters.status === s ? 'selected' : '' %>><%= s.replace('_', ' ') %></option><% }); %>
+            </select>
+          </div>
+          <div class="um-filter-buttons">
+            <button type="submit">Search</button>
+            <% if (filters.q || filters.status) { %><a href="<%= clearUrl %>" class="pw-clear-link">Clear</a><% } %>
+          </div>
+        </form>
+
+        <section class="um-table-card">
+          <div class="um-table-scroll">
+            <table class="um-users-table">
+              <thead><tr><th>ORDER</th><th>CUSTOMER</th><th>DATE</th><th>ITEMS</th><th>TOTAL</th><th>STATUS</th><th></th></tr></thead>
+              <tbody>
+                <% orders.forEach((o) => { %>
+                  <tr>
+                    <td><a href="/admin/orders/<%= o._id %>"><strong>#<%= o.orderNumber %></strong></a></td>
+                    <td><%= o.user ? o.user.name : 'Deleted user' %><br><small><%= o.user ? o.user.email : '' %></small></td>
+                    <td><%= new Date(o.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) %></td>
+                    <td><%= o.items.reduce((n, i) => n + i.quantity, 0) %></td>
+                    <td><strong><%= inr(o.total) %></strong></td>
+                    <td><span class="pw-pill"><%= o.status.replace('_', ' ') %></span></td>
+                    <td class="um-row-actions"><a class="pw-icon-link" href="/admin/orders/<%= o._id %>" title="View order"><i data-lucide="eye"></i></a></td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+            <% if (orders.length === 0) { %><div class="pw-empty"><%= (filters.q || filters.status) ? 'No orders match your search.' : 'No orders yet.' %></div><% } %>
+          </div>
+          <div class="um-pagination">
+            <div class="um-pagination-info">Showing <strong><%= pagination.start %>-<%= pagination.end %></strong> of <strong><%= pagination.total %></strong> • Page <strong><%= pagination.page %></strong> of <strong><%= pagination.totalPages %></strong></div>
+            <div class="um-pagination-buttons">
+              <a class="pw-page <%= pagination.hasPrev ? '' : 'disabled' %>" href="<%= pagination.hasPrev ? pagination.prevUrl : '#' %>"><i data-lucide="chevron-left"></i> Previous</a>
+              <a class="pw-page <%= pagination.hasNext ? '' : 'disabled' %>" href="<%= pagination.hasNext ? pagination.nextUrl : '#' %>">Next <i data-lucide="chevron-right"></i></a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div class="pw-toast-stack" id="toastStack" aria-live="polite"></div>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <script src="/admin/js/admin.js" defer></script>
+  <script src="/admin/js/admin-common.js" defer></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</body>
+</html>

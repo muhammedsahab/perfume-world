@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Dashboard | Perfume World</title>
+    <link rel="stylesheet" href="/user/css/style.css">
+    <link rel="stylesheet" href="/user/css/feedback.css">
+  </head>
+  <body>
+    <%- include("partials/navbar") %>
+
+    <main class="dashboard-page">
+      <div class="dashboard-breadcrumb">
+        <a href="/">HOME</a> / <span>MY ACCOUNT</span>
+      </div>
+
+      <% if (typeof flash !== "undefined" && flash) { %>
+        <div data-pw-flash data-type="<%= flash.type %>" data-message="<%= flash.message %>" hidden></div>
+      <% } %>
+
+      <section class="dashboard-heading">
+        <h1>My Dashboard</h1>
+        <p>Manage your profile, orders, addresses, wishlist and account settings in one place.</p>
+      </section>
+
+      <section class="dashboard-layout">
+        <!-- LEFT SIDEBAR -->
+        <aside class="dashboard-sidebar">
+          <div class="dashboard-profile-card">
+            <div class="dashboard-avatar">
+              <%- include("partials/avatar", { user: user }) %>
+            </div>
+
+            <h3 id="dashboardUserName"><%= user.name %></h3>
+            <p id="dashboardUserEmail"><%= user.email %></p>
+
+            <a href="/edit-profile" class="dashboard-btn dark">EDIT PROFILE</a>
+            <a href="/change-password" class="dashboard-btn outline">CHANGE PASSWORD</a>
+            <a href="/change-email" class="dashboard-btn outline">CHANGE EMAIL</a>
+            <a href="/delete-profile" class="dashboard-btn danger">DELETE PROFILE</a>
+          </div>
+
+          <div class="dashboard-stats">
+            <div class="dashboard-stat">
+              <strong><%= orderCount %></strong>
+              <span>TOTAL ORDERS</span>
+            </div>
+            <div class="dashboard-stat">
+              <strong><%= wishlistCount %></strong>
+              <span>WISHLIST</span>
+            </div>
+            <div class="dashboard-stat">
+              <strong><%= addressCount %></strong>
+              <span>ADDRESSES</span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- RIGHT CONTENT -->
+        <div class="dashboard-content">
+
+          <!-- QUICK ACTIONS -->
+          <section class="dashboard-section">
+            <div class="dashboard-section-heading">
+              <h2>Quick Actions</h2>
+            </div>
+
+            <div class="dashboard-quick-actions">
+              <a href="/my-orders" class="quick-action"><span><i data-lucide="package" class="ic"></i></span><p>MY ORDERS</p></a>
+              <a href="/wishlist" class="quick-action"><span><i data-lucide="heart" class="ic"></i></span><p>WISHLIST</p></a>
+              <a href="/address-management" class="quick-action"><span><i data-lucide="map-pin" class="ic"></i></span><p>SAVED ADDRESSES</p></a>
+              <a href="/cart" class="quick-action"><span><i data-lucide="shopping-bag" class="ic"></i></span><p>MY CART</p></a>
+              <a href="/about" class="quick-action"><span><i data-lucide="info" class="ic"></i></span><p>ABOUT US</p></a>
+            </div>
+          </section>
+
+          <!-- PRIMARY ADDRESS -->
+          <section class="dashboard-bottom-grid">
+            <div class="dashboard-address" style="grid-column:1 / -1">
+              <h2>Primary Address</h2>
+
+              <% if (defaultAddress) { %>
+                <div class="dashboard-address-card">
+                  <span class="address-home-label"><%= defaultAddress.addressType %></span>
+                  <a href="/address-management" class="address-edit-icon" title="Manage addresses" aria-label="Manage addresses"><i data-lucide="pencil" class="ic ic-sm"></i></a>
+                  <p>
+                    <strong><%= defaultAddress.fullName %></strong><br />
+                    <%= defaultAddress.house %>, <%= defaultAddress.street %><br />
+                    <%= defaultAddress.area %>, <%= defaultAddress.city %><br />
+                    <%= defaultAddress.state %> <%= defaultAddress.pincode %>, <%= defaultAddress.country %>
+                  </p>
+                  <small><%= defaultAddress.phone %></small>
+                </div>
+              <% } else { %>
+                <div class="dashboard-address-card">
+                  <p>You have not saved an address yet.</p>
+                  <a href="/add-address" class="dashboard-btn dark" style="display:inline-block;margin-top:10px">ADD ADDRESS</a>
+                </div>
+              <% } %>
+            </div>
+          </section>
+
+          <!-- SIGN OUT -->
+          <section class="dashboard-signout">
+            <div class="signout-message">
+              <span>↪</span>
+              <div>
+                <h3>Ready to leave?</h3>
+                <p>Sign out of your account securely from this device.</p>
+              </div>
+            </div>
+
+            <form action="/logout" method="POST">
+              <button type="submit" class="modal-confirm">Yes, Sign Out</button>
+            </form>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <%- include("partials/footer") %>
+
+    <!-- SIGN OUT MODAL -->
+    <div class="dashboard-modal" id="signoutModal">
+      <div class="dashboard-modal-box">
+        <div class="modal-icon">↪</div>
+
+        <h2>Are You Sure You Want to Sign Out?</h2>
+
+        <p>
+          You're about to sign out of your Perfume World account. You can sign
+          in again whenever you like.
+        </p>
+
+        <button type="button" id="confirmSignout" class="modal-confirm">
+          Yes, Sign Out
+        </button>
+
+        <button type="button" class="modal-cancel" data-close-modal>
+          Cancel
+        </button>
+      </div>
+    </div>
+
+    <script src="/user/js/main.js" defer></script>
+    <script src="/user/js/notify.js" defer></script>
+  </body>
+</html>

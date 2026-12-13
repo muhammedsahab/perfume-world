@@ -1,0 +1,147 @@
+<% const inr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN'); %>
+<% const eff = (v) => (v.salePrice && v.salePrice < v.price) ? v.salePrice : v.price; %>
+<% const main = product.variants.find((v) => v.isAvailable) || product.variants[0]; %>
+<% const margin = main && eff(main) > 0 ? Math.round(((eff(main) - (main.costPrice || 0)) / eff(main)) * 100) : 0; %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/admin/css/admin.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <%- include("partials/sidebar") %>
+    <main class="main-content">
+      <%- include("partials/topbar") %>
+
+      <div class="user-management-content" id="productDetails" data-id="<%= product._id %>" data-name="<%= product.name %>">
+
+        <div class="pw-breadcrumb"><a href="/admin/dashboard">Dashboard</a> / <a href="/admin/products">Products</a> / <b>Product Details</b></div>
+
+        <section class="um-page-header">
+          <div class="pw-header-row" style="width:100%">
+            <div>
+              <h1>Product Details</h1>
+              <p>Complete information, inventory, pricing, variants and performance of this product.</p>
+            </div>
+            <div class="pw-header-actions">
+              <a class="pw-btn secondary" href="/products/<%= product._id %>" target="_blank" rel="noopener">Preview</a>
+              <button type="button" class="pw-btn secondary" id="deleteProductBtn" style="color:#b3261e;border-color:#b3261e">Delete</button>
+              <a class="pw-btn" href="/admin/products/<%= product._id %>/edit">Edit Product</a>
+            </div>
+          </div>
+        </section>
+
+        <div class="pw-two-col">
+          <div>
+            <div class="pw-card">
+              <div class="pw-grid-2">
+                <div>
+                  <img class="pw-gallery-main" id="detailMainImage" src="<%= product.images[0] ? product.images[0].url : '' %>" alt="<%= product.name %>">
+                  <div class="pw-gallery-thumbs">
+                    <% product.images.forEach((img) => { %><img src="<%= img.thumbUrl || img.url %>" data-full="<%= img.url %>" alt=""><% }); %>
+                  </div>
+                </div>
+                <div>
+                  <span class="um-status <%= product.isListed ? 'pw-status-listed' : 'pw-status-unlisted' %>">● <%= product.isListed ? 'Active' : 'Hidden' %></span>
+                  <% if (product.isFeatured) { %><span class="pw-pill">Featured on home</span><% } %>
+                  <p class="pw-meta" style="margin-top:14px"><%= product.brand.toUpperCase() %></p>
+                  <h2 style="margin:4px 0 12px"><%= product.name %></h2>
+                  <p class="pw-meta">CATEGORY</p><p><b><%= product.category ? product.category.name : '—' %></b></p>
+                  <p class="pw-meta">SKU</p><p><b><%= main ? main.sku : '—' %></b><% if (product.variants.length > 1) { %> <span class="pw-meta">(+<%= product.variants.length - 1 %> more)</span><% } %></p>
+                  <% const noteList = [product.notes.top, product.notes.heart, product.notes.base].filter(Boolean).join(', ').split(',').map((n) => n.trim()).filter(Boolean); %>
+                  <% if (noteList.length) { %>
+                    <p class="pw-meta">SCENT PROFILE</p>
+                    <div class="pw-chip-row"><% noteList.forEach((n) => { %><span class="pw-pill"><%= n %></span><% }); %></div>
+                  <% } %>
+                  <p class="pw-meta" style="margin-top:12px">Concentration: <b><%= product.concentration || '—' %></b> · Volumes: <b><%= product.variants.map((v) => v.size + 'ml').join(', ') %></b></p>
+                </div>
+              </div>
+              <p style="margin-top:14px"><%= product.shortDescription %></p>
+            </div>
+
+            <div class="pw-card">
+              <div class="pw-header-row">
+                <div><h3 style="margin:0">Variant Management</h3><p class="pw-meta"><%= product.variants.length %> variant<%= product.variants.length === 1 ? '' : 's' %> · manage sizes, pricing, stock and SKUs</p></div>
+                <a class="pw-btn" href="/admin/products/<%= product._id %>/variants/add">+ Add Variant</a>
+              </div>
+              <div class="um-table-scroll">
+                <table class="um-users-table" id="variantTable">
+                  <thead><tr><th>VARIANT &amp; SKU</th><th>INVENTORY</th><th>PRICE</th><th>AVAILABILITY</th><th style="text-align:right">ACTIONS</th></tr></thead>
+                  <tbody>
+                    <% product.variants.forEach((v) => { %>
+                      <% const cls = !v.isAvailable ? 'pw-badge-out' : (v.stock === 0 ? 'pw-badge-out' : (v.stock <= v.lowStockThreshold ? 'pw-badge-low' : 'pw-badge-ok')); %>
+                      <tr data-variant="<%= v._id %>" data-size="<%= v.size %>">
+                        <td><b><%= v.size %>ml <%= product.concentration %></b><br><small><%= v.sku %></small></td>
+                        <td><span class="pw-pill <%= cls %>"><%= v.stock === 0 ? 'Out of stock' : (v.stock <= v.lowStockThreshold ? 'Low stock' : 'In stock') %></span> <span class="pw-meta"><%= v.stock %> units</span></td>
+                        <td><b><%= inr(eff(v)) %></b><% if (eff(v) < v.price) { %> <del class="pw-meta"><%= inr(v.price) %></del><% } %></td>
+                        <td><span class="um-status <%= v.isAvailable ? 'pw-status-listed' : 'pw-status-unlisted' %>">● <%= v.isAvailable ? 'Available' : 'Hidden' %></span></td>
+                        <td class="um-row-actions pw-table-actions">
+                          <a class="pw-icon-link" href="/admin/products/<%= product._id %>/variants/<%= v._id %>/edit" title="Edit variant" aria-label="Edit variant"><i data-lucide="pencil"></i></a>
+                          <button type="button" class="toggle-variant" title="<%= v.isAvailable ? 'Hide variant' : 'Make available' %>"><%= v.isAvailable ? '⊘' : '✓' %></button>
+                          <button type="button" class="delete-variant" title="Delete variant" aria-label="Delete variant"><i data-lucide="trash-2"></i></button>
+                        </td>
+                      </tr>
+                    <% }); %>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="pw-two-col" style="grid-template-columns:1fr 1fr">
+              <% if (noteList.length || product.notes.top || product.notes.heart || product.notes.base) { %>
+              <div class="pw-dark-card">
+                <h3 style="color:#fff">Olfactory Pyramid</h3>
+                <% [['TOP NOTES', product.notes.top], ['HEART NOTES', product.notes.heart], ['BASE NOTES', product.notes.base]].forEach((n) => { if (n[1]) { %>
+                  <p><small><%= n[0] %></small><br><%= n[1] %></p>
+                <% } }); %>
+              </div>
+              <% } %>
+              <div class="pw-card" style="margin:0">
+                <h3>Recent Orders</h3>
+                <% if (recentOrders.length === 0) { %><p class="pw-meta">No orders contain this product yet.</p><% } %>
+                <% recentOrders.forEach((o) => { %>
+                  <div class="pw-toggle"><a href="/admin/orders/<%= o._id %>">#<%= o.orderNumber %></a><span class="pw-meta"><%= o.user ? o.user.name : 'Customer' %></span><span class="pw-pill"><%= o.status.replace('_', ' ') %></span></div>
+                <% }); %>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="pw-card">
+              <h3>Pricing</h3>
+              <% if (main) { %>
+                <p class="pw-meta">Selling price</p><div class="pw-big"><%= inr(eff(main)) %></div>
+                <% if (eff(main) < main.price) { %><p class="pw-meta">Original price <del><%= inr(main.price) %></del></p><% } %>
+                <p class="pw-meta">Cost price: <b><%= inr(main.costPrice) %></b> · Tax rate: <b><%= product.taxRate %>%</b></p>
+                <p class="pw-meta">Profit margin: <b><%= margin %>%</b></p>
+              <% } %>
+            </div>
+            <div class="pw-card">
+              <h3>Inventory</h3>
+              <p class="pw-meta">Current stock</p><div class="pw-big"><%= product.totalStock %> <small class="pw-meta">units</small></div>
+              <span class="pw-pill <%= product.totalStock === 0 ? 'pw-badge-out' : (product.hasLowStock ? 'pw-badge-low' : 'pw-badge-ok') %>"><%= product.totalStock === 0 ? 'OUT OF STOCK' : (product.hasLowStock ? 'LOW STOCK' : 'IN STOCK') %></span>
+            </div>
+            <div class="pw-stat-grid" style="grid-template-columns:1fr 1fr">
+              <div class="pw-stat"><span>UNITS SOLD</span><strong><%= sales.units %></strong></div>
+              <div class="pw-stat"><span>REVENUE</span><strong style="font-size:22px"><%= inr(sales.revenue) %></strong></div>
+              <div class="pw-stat" style="grid-column:1 / -1"><span>AVG RATING</span><strong><%= product.ratingCount > 0 ? product.ratingAverage.toFixed(1) + ' / 5' : '—' %></strong><small class="pw-meta"><%= product.ratingCount %> review<%= product.ratingCount === 1 ? '' : 's' %></small></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <%- include("partials/delete-modal") %>
+  <div class="pw-toast-stack" id="toastStack" aria-live="polite"></div>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <script src="/admin/js/admin.js" defer></script>
+  <script src="/admin/js/admin-common.js" defer></script>
+  <script src="/admin/js/product-details.js" defer></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</body>
+</html>

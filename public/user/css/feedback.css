@@ -1,0 +1,164 @@
+/* Perfume World – notifications, inline messages and error pages.
+   Loaded after style.css; only adds new classes. */
+
+/* ---------- Notices (success / warning / error / info) ---------- */
+.auth-notice,
+.pw-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-bottom: 20px;
+  border-radius: 6px;
+  border: 1px solid #e5e7eb;
+  border-left-width: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  background: #f8fafc;
+  color: #1f2937;
+}
+
+.auth-notice i,
+.pw-notice i { flex-shrink: 0; margin-top: 2px; font-size: 14px; }
+
+.auth-notice-success,
+.pw-notice-success { background: #f0fdf4; border-color: #bbf7d0; border-left-color: #16a34a; color: #166534; }
+.auth-notice-success i,
+.pw-notice-success i { color: #16a34a; }
+
+.auth-notice-warning,
+.pw-notice-warning { background: #fffbeb; border-color: #fde68a; border-left-color: #d97706; color: #92400e; }
+.auth-notice-warning i,
+.pw-notice-warning i { color: #d97706; }
+
+.auth-notice-error,
+.pw-notice-error { background: #fef2f2; border-color: #fecaca; border-left-color: #dc2626; color: #991b1b; }
+.auth-notice-error i,
+.pw-notice-error i { color: #dc2626; }
+
+.auth-notice-info,
+.pw-notice-info { background: #eff6ff; border-color: #bfdbfe; border-left-color: #2563eb; color: #1e40af; }
+.auth-notice-info i,
+.pw-notice-info i { color: #2563eb; }
+
+/* ---------- Inline OTP message ---------- */
+.otp-inline-message {
+  margin: 12px 0 0;
+  min-height: 18px;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  color: #dc2626;
+}
+.otp-inline-message[hidden] { display: none; }
+.otp-inline-message.is-success { color: #159447; }
+.otp-inline-message.is-info { color: #555; }
+
+.reset-otp-inputs input.otp-invalid,
+.otp-inputs input.otp-invalid { border-color: #dc2626; }
+
+/* ---------- Error pages (404 / 500 / 403) ---------- */
+.pw-error-page {
+  min-height: 70vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  background: #faf8f4;
+}
+
+.pw-error-card {
+  width: 100%;
+  max-width: 560px;
+  padding: 56px 40px;
+  text-align: center;
+  background: #fff;
+  border: 1px solid #ece7dc;
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05);
+}
+
+.pw-error-code {
+  display: block;
+  font-family: Georgia, serif;
+  font-size: 84px;
+  line-height: 1;
+  color: #b5985a;
+  letter-spacing: 2px;
+}
+
+.pw-error-eyebrow {
+  display: block;
+  margin: 18px 0 8px;
+  font-size: 12px;
+  letter-spacing: 3px;
+  color: #777;
+}
+
+.pw-error-card h1 {
+  margin: 0 0 12px;
+  font-family: Georgia, serif;
+  font-size: 30px;
+  font-weight: 400;
+  color: #111;
+}
+
+.pw-error-card p { margin: 0 0 28px; font-size: 15px; line-height: 1.7; color: #666; }
+
+.pw-error-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+.pw-error-actions a,
+.pw-error-actions button {
+  display: inline-block;
+  padding: 13px 26px;
+  border: 1px solid #111;
+  border-radius: 4px;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-decoration: none;
+  cursor: pointer;
+  background: #111;
+  color: #fff;
+  font-family: inherit;
+}
+
+.pw-error-actions a.secondary,
+.pw-error-actions button.secondary { background: #fff; color: #111; }
+
+@media (max-width: 560px) {
+  .pw-error-card { padding: 40px 22px; }
+  .pw-error-code { font-size: 64px; }
+  .pw-error-card h1 { font-size: 24px; }
+}
+
+/* ---------- Avatar placeholder (initial) ---------- */
+.pw-avatar-initial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #c8a96a, #8a6d2f);
+  color: #fff;
+  font-family: Georgia, serif;
+  font-size: 42px;
+  font-weight: 500;
+  letter-spacing: 1px;
+}
+.pw-avatar-initial[hidden], .pw-avatar-img[hidden] { display: none; }
+.pw-avatar-img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+
+/* ---------- Toasts (customer pages) ---------- */
+.pw-toasts { position: fixed; top: 20px; right: 20px; z-index: 10000; display: flex; flex-direction: column; gap: 10px; max-width: min(380px, 92vw); }
+.pw-toast { display: flex; align-items: flex-start; gap: 10px; padding: 14px 16px; border-radius: 8px; background: #111; color: #fff; font-size: 14px; line-height: 1.5; box-shadow: 0 8px 28px rgba(0,0,0,.2); animation: pwToastIn .25s ease-out; }
+.pw-toast.success { background: #166534; }
+.pw-toast.error { background: #b3261e; }
+.pw-toast.warning { background: #92400e; }
+.pw-toast button { margin-left: auto; background: none; border: 0; color: inherit; cursor: pointer; font-size: 16px; }
+@keyframes pwToastIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+
+.field-error-text { color: #dc2626; font-size: 12px; margin-top: 4px; min-height: 14px; }
+input.pw-invalid, select.pw-invalid { border-color: #dc2626 !important; }
+.dashboard-stat.pw-link { text-decoration: none; color: inherit; }

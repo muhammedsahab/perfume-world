@@ -1,0 +1,8 @@
+<%- include("error", {
+  code: 403,
+  eyebrow: "SESSION EXPIRED",
+  heading: "Please try that again",
+  message: typeof message !== "undefined" && message ? message : "Your session has expired or the page was open for too long. Please refresh the page and try again.",
+  homeUrl: typeof homeUrl !== "undefined" ? homeUrl : "/",
+  homeLabel: typeof homeLabel !== "undefined" ? homeLabel : "BACK TO HOME"
+}) %>

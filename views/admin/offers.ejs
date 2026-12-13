@@ -1,0 +1,39 @@
+<% const inr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN'); %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/admin/css/admin.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <%- include("partials/sidebar") %>
+    <main class="main-content">
+      <%- include("partials/topbar") %>
+      <div class="user-management-content">
+        <section class="um-page-header"><div><h1>Offers</h1><p>Products that currently have a sale price. Change a price from the product's variant page.</p></div></section>
+        <section class="um-table-card"><div class="um-table-scroll">
+          <table class="um-users-table"><thead><tr><th>PRODUCT</th><th>OFFER</th><th>STORE</th><th></th></tr></thead><tbody>
+            <% offers.forEach((p) => { %>
+              <tr>
+                <td><div class="um-user-cell"><% if (p.images[0]) { %><img class="pw-thumb" src="<%= p.images[0].thumbUrl || p.images[0].url %>" alt=""><% } %><div><a href="/admin/products/<%= p._id %>"><strong><%= p.name %></strong></a><small><%= p.brand %></small></div></div></td>
+                <td><% p.deals.forEach((d) => { %><div><%= d.size %>ml: <del class="pw-meta"><%= inr(d.price) %></del> <b><%= inr(d.salePrice) %></b> <span class="pw-pill pw-badge-ok"><%= d.percent %>% OFF</span> <a class="pw-meta" href="/admin/products/<%= p._id %>/variants/<%= d._id %>/edit">edit</a></div><% }); %></td>
+                <td><span class="um-status <%= p.isListed ? 'pw-status-listed' : 'pw-status-unlisted' %>">● <%= p.isListed ? 'Active' : 'Hidden' %></span></td>
+                <td class="um-row-actions"><a class="pw-icon-link" href="/admin/products/<%= p._id %>"><i data-lucide="eye"></i></a></td>
+              </tr>
+            <% }); %>
+          </tbody></table>
+          <% if (offers.length === 0) { %><div class="pw-empty">No products have a sale price right now.</div><% } %>
+        </div></section>
+      </div>
+    </main>
+  </div>
+  <div class="pw-toast-stack" id="toastStack" aria-live="polite"></div>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <script src="/admin/js/admin.js" defer></script>
+  <script src="/admin/js/admin-common.js" defer></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</body>
+</html>

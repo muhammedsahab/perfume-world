@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Reset OTP | Perfume World</title>
+
+    <link rel="stylesheet" href="/user/css/style.css">
+    <link rel="stylesheet" href="/user/css/feedback.css">
+</head>
+
+<body class="auth-page">
+
+    <main class="auth-container">
+
+        <section class="auth-left">
+            <div class="auth-brand">
+                <h1>PERFUME WORLD</h1>
+                <p>Find Your Signature Scent</p>
+            </div>
+        </section>
+
+        <section class="auth-right">
+            <div class="reset-otp-card">
+
+                <a href="/forgot-password" class="reset-otp-back">
+                    ← Back
+                </a>
+
+                <div class="reset-otp-icon"><i data-lucide="mail" class="ic ic-xl"></i></div>
+
+                <h2>Verify Your Email</h2>
+
+                <p class="reset-otp-description">
+                    We've sent a verification code to your email address.
+                    Please enter the 6-digit OTP to continue.
+                </p>
+
+                <p class="reset-otp-email" id="resetOtpEmail">
+                    <%= email %>
+                </p>
+
+                <% if (typeof error !== "undefined" && error) { %>
+                    <div class="auth-server-error" id="resetOtpServerError" role="alert">
+                        <i data-lucide="circle-alert" class="ic"></i>
+                        <span><%= error %></span>
+                    </div>
+                <% } %>
+
+                <form
+                    id="resetOtpForm"
+                    action="/reset-otp"
+                    method="POST">
+
+                    <input
+                        type="hidden"
+                        name="email"
+                        value="<%= email %>">
+
+                    <!-- The six boxes are combined into this single field by /user/js/otp.js -->
+                    <input type="hidden" name="otp" id="otpValue" value="">
+
+                    <div class="reset-otp-inputs">
+
+                        <% for (let i = 0; i < 6; i++) { %>
+                            <input
+                                type="text"
+                                data-otp-digit
+                                maxlength="1"
+                                inputmode="numeric"
+                                pattern="[0-9]"
+                                autocomplete="<%= i === 0 ? 'one-time-code' : 'off' %>"
+                                aria-label="OTP digit <%= i + 1 %>"
+                                required>
+                        <% } %>
+
+                    </div>
+
+                    <p class="otp-inline-message" id="otpFeedback" data-otp-feedback role="alert" aria-live="polite" hidden></p>
+
+                    <p
+                        class="reset-otp-timer"
+                        id="resetOtpTimerContainer"
+                        data-cooldown="<%= typeof remainingCooldown !== 'undefined' ? remainingCooldown : 0 %>">
+
+                        Resend OTP in
+
+                        <span id="resetOtpCountdown">
+                            <%= typeof remainingCooldown !== "undefined" ? remainingCooldown : 0 %>
+                        </span>s
+
+                    </p>
+
+                    <button
+                        type="button"
+                        id="resetResendOtp"
+                        <% if (typeof remainingCooldown !== "undefined" && remainingCooldown > 0) { %>
+                            disabled
+                        <% } %>>
+
+                        Resend OTP
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="reset-otp-submit">
+
+                        Verify OTP
+                    </button>
+
+                </form>
+
+                <p class="reset-otp-footer">
+                    Need help?
+                    <a href="/login">Contact Support</a>
+                </p>
+
+            </div>
+        </section>
+
+    </main>
+
+    <script src="/user/js/main.js" defer></script>
+    <script src="/user/js/otp.js" defer></script>
+
+  <!-- Lucide icons (same library/version as the admin side) -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>
+    window.refreshIcons = function () { try { if (window.lucide) window.lucide.createIcons(); } catch (e) {} };
+  </script>
+</body>
+</html>

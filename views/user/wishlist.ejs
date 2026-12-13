@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>My Wishlist | Perfume World</title>
+
+  <link rel="stylesheet" href="/user/css/style.css">
+</head>
+
+<body>
+
+  <%- include("partials/navbar", { activePage: "" }) %>
+
+  <main class="wishlist-page">
+
+    <!-- Breadcrumb -->
+    <div class="wishlist-breadcrumb">
+      <a href="/">HOME</a> / <span>MY WISHLIST</span>
+    </div>
+
+    <!-- Heading -->
+    <div class="wishlist-heading">
+      <div>
+        <h1>My Wishlist</h1>
+        <p>Save your favourite fragrances and keep them close.</p>
+      </div>
+
+      <span class="wishlist-count" id="wishlistCount">
+        <%= products.length %> Saved Item<%= products.length === 1 ? '' : 's' %>
+      </span>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="wishlist-toolbar">
+
+      <div class="wishlist-search">
+        <input
+          type="search"
+          id="wishlistSearch"
+          placeholder="Search your wishlist..."
+          aria-label="Search wishlist"
+        >
+      </div>
+
+      <div class="wishlist-toolbar-actions">
+
+        <select id="wishlistSort" aria-label="Sort wishlist">
+          <option value="recent">Recently Added</option>
+          <option value="low">Price: Low to High</option>
+          <option value="high">Price: High to Low</option>
+          <option value="name">Name: A to Z</option>
+        </select>
+
+        <button type="button" id="moveAllToCart" <%= products.length ? '' : 'disabled' %>>
+          MOVE ALL TO CART
+        </button>
+
+      </div>
+    </div>
+
+    <% if (flash) { %><div class="flash-banner <%= flash.type %>" role="alert"><%= flash.message %></div><% } %>
+
+    <!-- Wishlist Products -->
+    <div class="wishlist-products-grid" id="wishlistProducts" aria-live="polite" <%= products.length ? '' : 'hidden' %>>
+      <% products.forEach((p) => { %>
+        <% const variant = p.variants.find((v) => v.inStock); %>
+        <article class="wishlist-product-card"
+                 data-product-id="<%= p._id %>"
+                 data-name="<%= p.name.toLowerCase() %>"
+                 data-brand="<%= p.brand.toLowerCase() %>"
+                 data-price="<%= p.startingPrice %>"
+                 data-added="<%= new Date(p.addedAt).getTime() %>">
+          <div class="wishlist-product-image">
+            <a href="/products/<%= p._id %>"><img src="<%= p.image %>" alt="<%= p.name %>" loading="lazy"></a>
+            <button class="wishlist-remove-btn" type="button" data-wishlist-remove="<%= p._id %>"
+                    aria-label="Remove <%= p.name %> from wishlist"><i data-lucide="x" class="ic"></i></button>
+          </div>
+          <span><%= p.brand %></span>
+          <h3><a href="/products/<%= p._id %>" style="color:inherit;text-decoration:none;"><%= p.name %></a></h3>
+          <p><% if (p.variants.length > 1) { %>From <% } %>₹<%= p.startingPrice.toLocaleString('en-IN') %></p>
+          <div class="wishlist-product-actions">
+            <% if (variant) { %>
+              <button type="button" data-wishlist-cart="<%= p._id %>" data-variant-id="<%= variant._id %>"><i data-lucide="shopping-cart" class="ic ic-sm"></i> ADD TO CART</button>
+            <% } else { %>
+              <button type="button" disabled>SOLD OUT</button>
+            <% } %>
+            <button type="button" data-wishlist-remove="<%= p._id %>"><i data-lucide="trash-2" class="ic ic-sm"></i> REMOVE</button>
+          </div>
+        </article>
+      <% }); %>
+    </div>
+
+    <p id="wishlistNoMatch" class="shop-no-products" hidden>No saved items match your search.</p>
+
+    <!-- Empty Wishlist -->
+    <div class="wishlist-empty" id="wishlistEmpty" <%= products.length ? 'hidden' : '' %>>
+
+      <div><i data-lucide="heart" class="ic ic-xl"></i></div>
+
+      <h2>Your Wishlist is Empty</h2>
+
+      <p>
+        Save the fragrances you love and find them here.
+      </p>
+
+      <a href="/shop">EXPLORE FRAGRANCES</a>
+
+    </div>
+
+    <!-- Recommended Products -->
+    <div class="wishlist-recommended" <%= recommended.length ? '' : 'hidden' %>>
+
+      <div class="wishlist-section-heading">
+
+        <div>
+          <span>HANDPICKED FOR YOU</span>
+          <h2>Recommended for You</h2>
+        </div>
+
+        <a href="/shop">EXPLORE MORE →</a>
+
+      </div>
+
+      <div class="wishlist-recommend-grid">
+        <% recommended.forEach((p) => { %>
+          <a href="/products/<%= p._id %>" class="wishlist-recommend-card">
+            <img src="<%= p.image %>" alt="<%= p.name %>" loading="lazy">
+            <span><%= p.brand.toUpperCase() %></span>
+            <h3><%= p.name %></h3>
+            <strong>₹<%= p.startingPrice.toLocaleString('en-IN') %></strong>
+          </a>
+        <% }); %>
+      </div>
+    </div>
+
+    <!-- Newsletter -->
+    <section class="wishlist-newsletter">
+
+      <h2>Stay Updated</h2>
+
+      <p>
+        Receive exclusive offers, new arrivals and fragrance recommendations.
+      </p>
+
+      <form id="wishlistNewsletter">
+
+        <input
+          type="email"
+          id="wishlistNewsletterEmail"
+          name="email"
+          placeholder="Enter your email address"
+          autocomplete="email"
+          required
+        >
+
+        <button type="submit">SUBSCRIBE</button>
+
+      </form>
+
+      <p
+        id="wishlistNewsletterFeedback"
+        aria-live="polite"
+      ></p>
+
+    </section>
+
+  </main>
+
+  <%- include("partials/footer") %>
+
+  <script src="/user/js/main.js" defer></script>
+  <script src="/user/js/store.js" defer></script>
+
+</body>
+</html>

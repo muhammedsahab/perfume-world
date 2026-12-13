@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Profile Updated | Perfume World</title>
+
+    <link rel="stylesheet" href="/user/css/style.css">
+  <link rel="stylesheet" href="/user/css/feedback.css">
+</head>
+
+<body>
+
+    <%- include("partials/navbar", { activePage: "account" }) %>
+
+    <main class="profile-success-page">
+
+        <section class="profile-success-heading">
+            <div class="profile-success-icon">✓</div>
+
+            <h1>Profile Updated Successfully</h1>
+
+            <p>
+                Your personal information has been updated successfully.
+                Your account now reflects the latest changes.
+            </p>
+        </section>
+
+        <section class="profile-success-layout">
+
+            <!-- PROFILE DETAILS -->
+            <div class="profile-success-card">
+
+                <div class="success-user-info">
+
+                    <div class="success-avatar">
+                        <%- include("partials/avatar", { user: user }) %>
+
+                        <span>✓</span>
+                    </div>
+
+                    <div>
+                        <h2 id="successUserName">
+                            <%= user ? user.name : "User" %>
+                        </h2>
+
+                        <span class="success-status">
+                            ● UPDATED SUCCESSFULLY
+                        </span>
+                    </div>
+
+                </div>
+
+                <div class="success-update-time">
+                    <span>Last Updated:</span>
+
+                    <strong id="profileUpdatedTime">
+                        <%= user && user.updatedAt
+                            ? new Date(user.updatedAt).toLocaleString("en-IN")
+                            : "Just now" %>
+                    </strong>
+                </div>
+
+                <div class="success-contact-details">
+
+                    <div>
+                        <span>EMAIL ADDRESS</span>
+
+                        <p id="successUserEmail">
+                            <%= user && user.email ? user.email : "Not available" %>
+                        </p>
+                    </div>
+
+                    <div>
+                        <span>MOBILE NUMBER</span>
+
+                        <p id="successUserPhone">
+                            <%= user && user.phone ? user.phone : "Not added" %>
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="success-card-actions">
+
+                    <a href="/dashboard" class="success-dashboard-btn">
+                        Go to My Dashboard
+                    </a>
+
+                    <a href="/edit-profile" class="success-view-btn">
+                        View My Profile
+                    </a>
+
+                    <a href="/" class="success-continue-link">
+                        Continue Shopping
+                    </a>
+
+                </div>
+
+            </div>
+
+            <!-- RIGHT SIDE -->
+            <aside class="profile-success-sidebar">
+
+                <div class="success-security-card">
+
+                    <h2><i data-lucide="shield-check" class="ic"></i> Account Security</h2>
+
+                    <ul>
+                        <li>Keep your account information up to date.</li>
+                        <li>Never share your password or OTP with anyone.</li>
+                        <li>Use a strong and unique password for your account.</li>
+                    </ul>
+
+                    <p>
+                        Need help? Contact our customer support team.
+                    </p>
+
+                </div>
+
+                <div class="success-membership-card">
+
+                    <span>PERFUME WORLD</span>
+
+                    <h3>Thank You!</h3>
+
+                    <p>
+                        Thank you for keeping your account information
+                        updated. Continue exploring our fragrance collections.
+                    </p>
+
+                    <a href="/shop">Explore Collections →</a>
+
+                </div>
+
+            </aside>
+
+        </section>
+
+        <!-- EXPLORE FRAGRANCES -->
+        <section class="success-fragrances">
+
+            <div class="success-fragrance-heading">
+
+                <div>
+                    <span>CURATED FOR YOU</span>
+
+                    <h2>Explore Our Fragrances</h2>
+                </div>
+
+                <a href="/shop">View All Products →</a>
+
+            </div>
+
+            <div class="success-product-grid">
+
+                <div class="success-product-card">
+                    <div>
+                        <span>PERFUME WORLD</span>
+
+                        <h3>Discover Your Signature Scent</h3>
+
+                        <p>
+                            Explore fragrances for every personality
+                            and occasion.
+                        </p>
+
+                        <a href="/shop">Explore Now →</a>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <%- include("partials/footer") %>
+
+    <script src="/user/js/main.js" defer></script>
+
+</body>
+</html>

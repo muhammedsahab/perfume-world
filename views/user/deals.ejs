@@ -1,0 +1,348 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exclusive Deals | Perfume World</title>
+  <link rel="stylesheet" href="/user/css/style.css">
+</head>
+
+<body>
+
+  <%- include("partials/navbar", { activePage: "deals" }) %>
+
+  <!-- DEAL HERO -->
+  <section class="deal-hero">
+    <div class="deal-hero-overlay"></div>
+
+    <div class="deal-hero-content">
+      <span>LIMITED TIME OFFERS</span>
+      <h1>Luxury Deals &amp;<br>Exclusive Offers</h1>
+      <p>
+        Discover incredible savings on your favourite luxury fragrances.
+        Exceptional scents, extraordinary prices.
+      </p>
+
+      <div class="deal-hero-buttons">
+        <a href="#todays-deals" class="deal-primary-btn">SHOP DEALS</a>
+        <a href="#flash-sale" class="deal-outline-btn">VIEW FLASH SALE</a>
+      </div>
+    </div>
+
+    <div class="deal-hero-countdown">
+      <span>OFFER ENDS IN</span>
+      <div class="deal-countdown-values" id="heroDealCountdown">
+        <div><strong>02</strong><small>DAYS</small></div>
+        <b>:</b>
+        <div><strong>15</strong><small>HOURS</small></div>
+        <b>:</b>
+        <div><strong>30</strong><small>MINS</small></div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- TODAY'S HOT DEALS -->
+  <section class="todays-deals-section" id="todays-deals">
+
+    <div class="deal-section-heading">
+      <div>
+        <span>DON'T MISS OUT</span>
+        <h2>Today's Hot Deals</h2>
+        <p>Exclusive offers on selected luxury fragrances.</p>
+      </div>
+
+      <a href="/shop" class="deal-view-all">VIEW ALL DEALS →</a>
+    </div>
+
+    <div class="hot-deals-grid">
+
+      <div class="hot-deal-card">
+        <div class="hot-deal-image">
+          <span class="discount-label">-20% OFF</span>
+          <img src="https://images.unsplash.com/photo-1594035910387-fea47794261f?w=600" alt="Sauvage">
+        </div>
+
+        <div class="hot-deal-info">
+          <span>DIOR</span>
+          <h3>Sauvage</h3>
+          <div class="deal-prices">
+            <strong>₹8,450</strong>
+            <del>₹10,500</del>
+          </div>
+          <a href="/product-details" class="deal-buy-btn">BUY NOW</a>
+        </div>
+      </div>
+
+      <div class="hot-deal-card">
+        <div class="hot-deal-image">
+          <span class="discount-label">-15% OFF</span>
+          <img src="https://images.unsplash.com/photo-1615634260167-c8cdede054de?w=600" alt="Bleu de Chanel">
+        </div>
+
+        <div class="hot-deal-info">
+          <span>CHANEL</span>
+          <h3>Bleu de Chanel</h3>
+          <div class="deal-prices">
+            <strong>₹9,350</strong>
+            <del>₹11,000</del>
+          </div>
+          <a href="/product-details" class="deal-buy-btn">BUY NOW</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- FLASH SALE -->
+  <section class="flash-sale-section" id="flash-sale">
+
+    <div class="deal-section-heading">
+      <div>
+        <span>HURRY UP</span>
+        <h2>Flash Sale <small>LIVE NOW</small></h2>
+        <p>Grab your favourite fragrances before the offers end.</p>
+      </div>
+
+      <div class="flash-sale-timer" id="flashSaleCountdown">
+        <strong>02 : 14 : 35</strong>
+      </div>
+    </div>
+
+    <div class="flash-products-grid">
+
+      <a href="/product-details" class="flash-product-card">
+        <div class="flash-product-image">
+          <span>-30%</span>
+          <img src="https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=600" alt="Perfume">
+        </div>
+        <span>VERSACE</span>
+        <h3>Crystal Bloom</h3>
+        <p>₹6,500 <del>₹9,300</del></p>
+        <div class="stock-progress"><span style="width:75%"></span></div>
+        <small>Limited stock available</small>
+      </a>
+
+      <a href="/product-details" class="flash-product-card">
+        <div class="flash-product-image">
+          <span>-25%</span>
+          <img src="https://images.unsplash.com/photo-1590736969955-71cc94901144?w=600" alt="Perfume">
+        </div>
+        <span>BYREDO</span>
+        <h3>Gypsy Water</h3>
+        <p>₹15,000 <del>₹20,000</del></p>
+        <div class="stock-progress"><span style="width:60%"></span></div>
+        <small>Limited stock available</small>
+      </a>
+
+      <a href="/product-details" class="flash-product-card">
+        <div class="flash-product-image">
+          <span>-35%</span>
+          <img src="https://images.unsplash.com/photo-1595425970377-c9703cf48b6d?w=600" alt="Perfume">
+        </div>
+        <span>CREED</span>
+        <h3>Aventus</h3>
+        <p>₹22,500 <del>₹34,500</del></p>
+        <div class="stock-progress"><span style="width:45%"></span></div>
+        <small>Limited stock available</small>
+      </a>
+
+      <a href="/product-details" class="flash-product-card">
+        <div class="flash-product-image">
+          <span>-20%</span>
+          <img src="https://images.unsplash.com/photo-1541643600914-78b084683601?w=600" alt="Perfume">
+        </div>
+        <span>ARMANI</span>
+        <h3>Acqua Di Gio</h3>
+        <p>₹8,400 <del>₹10,500</del></p>
+        <div class="stock-progress"><span style="width:85%"></span></div>
+        <small>Limited stock available</small>
+      </a>
+
+    </div>
+  </section>
+
+
+  <!-- CURATED OFFERINGS -->
+  <section class="curated-offerings-section">
+
+    <div class="deal-section-heading centered-deal-heading">
+      <div>
+        <span>EXPLORE OUR OFFERS</span>
+        <h2>Curated Offerings</h2>
+        <p>Special collections selected just for you.</p>
+      </div>
+    </div>
+
+    <div class="curated-offers-grid">
+
+      <a href="/shop" class="curated-offer-card">
+        <img src="https://images.unsplash.com/photo-1594035910387-fea47794261f?w=700" alt="Luxury Deals">
+        <div><h3>Luxury Deals</h3><span>EXPLORE →</span></div>
+      </a>
+
+      <a href="/collections" class="curated-offer-card">
+        <img src="https://images.unsplash.com/photo-1541643600914-78b084683601?w=700" alt="Signature Collection">
+        <div><h3>Signature Collection</h3><span>EXPLORE →</span></div>
+      </a>
+
+      <a href="/shop" class="curated-offer-card">
+        <img src="https://images.unsplash.com/photo-1615634260167-c8cdede054de?w=700" alt="Best Deals">
+        <div><h3>Best Deals</h3><span>EXPLORE →</span></div>
+      </a>
+
+      <a href="/collections" class="curated-offer-card">
+        <img src="https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=700" alt="Gift Collection">
+        <div><h3>Gift Collections</h3><span>EXPLORE →</span></div>
+      </a>
+
+      <a href="/shop" class="curated-offer-card">
+        <img src="https://images.unsplash.com/photo-1590736969955-71cc94901144?w=700" alt="Summer Fragrances">
+        <div><h3>Summer Fragrances</h3><span>EXPLORE →</span></div>
+      </a>
+
+      <a href="/shop" class="curated-offer-card">
+        <img src="https://images.unsplash.com/photo-1595425970377-c9703cf48b6d?w=700" alt="Midnight Luxury">
+        <div><h3>Midnight Luxury</h3><span>EXPLORE →</span></div>
+      </a>
+
+    </div>
+  </section>
+
+
+  <!-- BUY 2 GET 1 OFFER -->
+  <section class="buy-two-offer">
+
+    <div>
+      <span>EXCLUSIVE SHOPPING OFFER</span>
+      <h2>Buy 2 Perfumes, Get 1 Free</h2>
+      <p>
+        Celebrate your love for fragrances with our special
+        collection offer. Choose your favourites and enjoy more.
+      </p>
+      <a href="/shop">CLAIM OFFER →</a>
+    </div>
+
+  </section>
+
+
+  <!-- EXCLUSIVE COUPONS -->
+  <section class="exclusive-coupons-section">
+
+    <div class="deal-section-heading centered-deal-heading">
+      <div>
+        <span>SAVE MORE TODAY</span>
+        <h2>Exclusive Coupons</h2>
+        <p>Apply these codes at checkout and enjoy extra savings.</p>
+      </div>
+    </div>
+
+    <div class="coupon-grid">
+
+      <div class="coupon-card">
+        <span>10% OFF</span>
+        <h3>WELCOME10</h3>
+        <p>Get 10% off your order.</p>
+        <button type="button" class="copy-coupon-btn" data-code="WELCOME10">
+          COPY CODE
+        </button>
+      </div>
+
+      <div class="coupon-card">
+        <span>20% OFF</span>
+        <h3>LUXURY20</h3>
+        <p>Enjoy 20% off selected orders.</p>
+        <button type="button" class="copy-coupon-btn" data-code="LUXURY20">
+          COPY CODE
+        </button>
+      </div>
+
+      <div class="coupon-card">
+        <span>FREE SHIP</span>
+        <h3>FREESHIP</h3>
+        <p>Get free shipping on your order.</p>
+        <button type="button" class="copy-coupon-btn" data-code="FREESHIP">
+          COPY CODE
+        </button>
+      </div>
+
+    </div>
+
+    <p id="couponFeedback" class="coupon-feedback"></p>
+  </section>
+
+
+  <!-- UNMISSABLE DEALS -->
+  <section class="unmissable-deals-section">
+
+    <div class="deal-section-heading">
+      <div>
+        <span>HANDPICKED FOR YOU</span>
+        <h2>Unmissable Deals</h2>
+        <p>Discover extraordinary fragrances at special prices.</p>
+      </div>
+    </div>
+
+    <div class="unmissable-grid">
+
+      <a href="/product-details" class="unmissable-card">
+        <img src="https://images.unsplash.com/photo-1594035910387-fea47794261f?w=600" alt="Perfume">
+        <span>TOM FORD</span>
+        <h3>Oud Wood</h3>
+        <p>₹22,500</p>
+      </a>
+
+      <a href="/product-details" class="unmissable-card">
+        <img src="https://images.unsplash.com/photo-1590736969955-71cc94901144?w=600" alt="Perfume">
+        <span>BYREDO</span>
+        <h3>Gypsy Water</h3>
+        <p>₹18,200</p>
+      </a>
+
+      <a href="/product-details" class="unmissable-card">
+        <img src="https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=600" alt="Perfume">
+        <span>CREED</span>
+        <h3>Aventus</h3>
+        <p>₹34,500</p>
+      </a>
+
+      <a href="/product-details" class="unmissable-card">
+        <img src="https://images.unsplash.com/photo-1615634260167-c8cdede054de?w=600" alt="Perfume">
+        <span>CHANEL</span>
+        <h3>Chance Eau Tendre</h3>
+        <p>₹14,500</p>
+      </a>
+
+    </div>
+  </section>
+
+
+  <!-- MIDNIGHT LUXURY SALE -->
+  <section class="midnight-sale-section">
+
+    <span>EXCLUSIVE MIDNIGHT COLLECTION</span>
+    <h2>Midnight Luxury Sale</h2>
+    <p>
+      Experience the extraordinary. Enjoy exclusive prices
+      on our most desired luxury fragrances.
+    </p>
+
+    <div class="midnight-countdown" id="midnightCountdown">
+      <div><strong>03</strong><small>DAYS</small></div>
+      <div><strong>24</strong><small>HOURS</small></div>
+      <div><strong>15</strong><small>MINUTES</small></div>
+    </div>
+
+    <a href="/shop">EXPLORE THE SALE</a>
+
+  </section>
+
+
+  <%- include("partials/footer") %>
+
+  <script src="/user/js/main.js" defer></script>
+
+</body>
+</html>

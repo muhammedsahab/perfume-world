@@ -1,0 +1,105 @@
+<% const inr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN'); %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/admin/css/admin.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <%- include("partials/sidebar") %>
+    <main class="main-content">
+      <%- include("partials/topbar") %>
+      <div class="user-management-content">
+        <section class="um-page-header"><div><h1>Orders</h1><p>Review and manage customer orders.</p></div></section>
+
+        <form method="GET" action="/admin/orders" class="um-filter-panel">
+          <div class="um-filter-field um-search-field">
+            <label for="orderSearch">SEARCH</label>
+            <div class="um-input-wrap"><span><i data-lucide="search"></i></span><input type="text" id="orderSearch" name="q" maxlength="60" value="<%= filters.q %>" placeholder="Order ID, customer name or email..."></div>
+          </div>
+          <div class="um-filter-field">
+            <label for="orderStatus">ORDER STATUS</label>
+            <select id="orderStatus" name="status">
+              <option value="">All</option>
+              <option value="pending" <%= filters.status === 'pending' ? 'selected' : '' %>>Pending (Placed / Confirmed)</option>
+              <% statuses.forEach((s) => { %><option value="<%= s %>" <%= filters.status === s ? 'selected' : '' %>><%= statusLabels[s] || s.replace(/_/g, ' ') %></option><% }); %>
+            </select>
+          </div>
+          <div class="um-filter-field">
+            <label for="paymentStatus">PAYMENT STATUS</label>
+            <select id="paymentStatus" name="paymentStatus">
+              <option value="">All</option>
+              <option value="pending" <%= filters.paymentStatus === 'pending' ? 'selected' : '' %>>Pending</option>
+              <option value="paid" <%= filters.paymentStatus === 'paid' ? 'selected' : '' %>>Paid</option>
+            </select>
+          </div>
+          <div class="um-filter-field">
+            <label for="paymentMethod">PAYMENT METHOD</label>
+            <select id="paymentMethod" name="paymentMethod">
+              <option value="">All</option>
+              <option value="cod" <%= filters.paymentMethod === 'cod' ? 'selected' : '' %>>Cash on Delivery</option>
+            </select>
+          </div>
+          <div class="um-filter-field">
+            <label for="orderSort">SORT BY</label>
+            <select id="orderSort" name="sort">
+              <option value="newest" <%= filters.sort === 'newest' ? 'selected' : '' %>>Newest First</option>
+              <option value="oldest" <%= filters.sort === 'oldest' ? 'selected' : '' %>>Oldest First</option>
+              <option value="amount-high" <%= filters.sort === 'amount-high' ? 'selected' : '' %>>Amount: High to Low</option>
+              <option value="amount-low" <%= filters.sort === 'amount-low' ? 'selected' : '' %>>Amount: Low to High</option>
+            </select>
+          </div>
+          <div class="um-filter-buttons">
+            <button type="submit">Apply Filters</button>
+            <% if (hasFilters) { %><a href="<%= clearUrl %>" class="pw-clear-link">Clear Filters</a><% } %>
+          </div>
+        </form>
+
+        <section class="um-table-card">
+          <div class="um-table-scroll">
+            <table class="um-users-table">
+              <thead><tr><th>ORDER ID</th><th>DATE</th><th>CUSTOMER</th><th>ITEMS</th><th>TOTAL</th><th>PAYMENT</th><th>STATUS</th><th>ACTION</th></tr></thead>
+              <tbody>
+                <% orders.forEach((o) => {
+                  const statusClass = o.status === 'delivered' ? 'pw-badge-ok' : (o.status === 'cancelled' || o.status === 'returned' ? 'pw-badge-out' : (o.status === 'return_requested' ? 'pw-badge-low' : ''));
+                  const payClass = o.paymentStatus === 'paid' ? 'pw-badge-ok' : 'pw-badge-low';
+                %>
+                  <tr>
+                    <td><a href="/admin/orders/<%= o._id %>"><strong>#<%= o.orderNumber %></strong></a></td>
+                    <td><%= new Date(o.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) %></td>
+                    <td><%= o.user ? o.user.name : (o.address?.fullName || 'Deleted user') %><br><small><%= o.user ? o.user.email : '' %></small></td>
+                    <td><%= o.items.reduce((n, i) => n + i.quantity, 0) %></td>
+                    <td><strong><%= inr(o.total) %></strong></td>
+                    <td>
+                      <span><%= o.paymentMethod === 'cod' ? 'COD' : o.paymentMethod.toUpperCase() %></span><br>
+                      <span class="pw-pill <%= payClass %>"><%= o.paymentStatus === 'paid' ? 'Paid' : 'Pending' %></span>
+                    </td>
+                    <td><span class="pw-pill <%= statusClass %>"><%= statusLabels[o.status] || o.status.replace(/_/g, ' ') %></span></td>
+                    <td class="um-row-actions"><a class="pw-btn secondary" style="padding:6px 10px;font-size:12px;" href="/admin/orders/<%= o._id %>">View Details</a></td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+            <% if (orders.length === 0) { %><div class="pw-empty"><%= hasFilters ? 'No orders match your filters.' : 'No orders yet.' %></div><% } %>
+          </div>
+          <div class="um-pagination">
+            <div class="um-pagination-info">Showing <strong><%= pagination.sitart %>-<%= pagination.end %></strong> of <strong><%= pagination.total %></strong> • Page <strong><%= pagination.page %></strong> of <strong><%= pagination.totalPages %></strong></div>
+            <div class="um-pagination-buttons">
+              <a class="pw-page <%= pagination.hasPrev ? '' : 'disabled' %>" <%= pagination.hasPrev ? '' : 'aria-disabled="true" tabindex="-1"' %> href="<%= pagination.hasPrev ? pagination.prevUrl : '#' %>"><i data-lucide="chevron-left"></i> Previous</a>
+              <a class="pw-page <%= pagination.hasNext ? '' : 'disabled' %>" <%= pagination.hasNext ? '' : 'aria-disabled="true" tabindex="-1"' %> href="<%= pagination.hasNext ? pagination.nextUrl : '#' %>">Next <i data-lucide="chevron-right"></i></a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div class="pw-toast-stack" id="toastStack" aria-live="polite"></div>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <script src="/admin/js/admin.js" defer></script>
+  <script src="/admin/js/admin-common.js" defer></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</body>
+</html>

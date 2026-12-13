@@ -1,0 +1,418 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home | Perfume World</title>
+  <link rel="stylesheet" href="/user/css/style.css">
+</head>
+
+<body>
+
+  <%- include("partials/navbar", { activePage: "home" }) %>
+
+  <!-- HERO SECTION -->
+  <section class="home-hero">
+
+    <div class="hero-overlay"></div>
+
+    <div class="hero-content">
+      <span class="hero-label">THE ART OF FINE FRAGRANCE</span>
+
+      <h1>
+        Discover Your<br>
+        Signature Fragrance
+      </h1>
+
+      <p>
+        Experience luxury scents that define your personality.
+        Explore our exclusive collection of timeless fragrances.
+      </p>
+
+      <div class="hero-buttons">
+        <a href="/shop" class="hero-btn primary-btn">SHOP NOW</a>
+        <a href="/collections" class="hero-btn outline-btn">EXPLORE COLLECTION</a>
+      </div>
+    </div>
+
+  </section>
+
+
+  <!-- FEATURED CATEGORIES -->
+  <section class="category-section">
+
+    <div class="category-grid">
+
+      <a href="/shop?category=men" class="category-card">
+        <img
+          src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600"
+          alt="Men's Collection"
+        >
+        <div class="category-overlay">
+          <h3>Men's</h3>
+          <p>Discover More →</p>
+        </div>
+      </a>
+
+      <a href="/shop?category=women" class="category-card">
+        <img
+          src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=600"
+          alt="Women's Collection"
+        >
+        <div class="category-overlay">
+          <h3>Women's</h3>
+          <p>Discover More →</p>
+        </div>
+      </a>
+
+      <a href="/shop?category=unisex" class="category-card">
+        <img
+          src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=600"
+          alt="Unisex Collection"
+        >
+        <div class="category-overlay">
+          <h3>Unisex</h3>
+          <p>Discover More →</p>
+        </div>
+      </a>
+
+      <a href="/collections" class="category-card">
+        <img
+          src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600"
+          alt="Gift Sets"
+        >
+        <div class="category-overlay">
+          <h3>Gift Sets</h3>
+          <p>Discover More →</p>
+        </div>
+      </a>
+
+    </div>
+
+  </section>
+
+
+  <!-- BEST SELLERS -->
+  <section class="best-sellers-section">
+
+    <div class="section-heading">
+      <div>
+        <span class="section-label">OUR COLLECTION</span>
+        <h2>Our Best Sellers</h2>
+      </div>
+
+      <a href="/shop" class="view-all-link">
+        View All Our Fragrances →
+      </a>
+    </div>
+
+    <div class="products-grid">
+
+      <!-- Product 1 -->
+      <div class="home-product-card">
+        <div class="product-image">
+          <span class="product-badge">BESTSELLER</span>
+          <button class="product-wishlist" aria-label="Add to wishlist"><i data-lucide="heart" class="ic"></i></button>
+          <img src="https://images.unsplash.com/photo-1594035910387-fea47794261f?w=600" alt="Luxury Perfume">
+        </div>
+        <div class="product-info">
+          <span>CHRISTIAN DIOR</span>
+          <h3>Dior Sauvage EDP</h3>
+          <p><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i> <small>(128 Reviews)</small></p>
+          <div class="product-price">₹10,499</div>
+        </div>
+      </div>
+
+      <!-- Product 2 -->
+      <div class="home-product-card">
+        <div class="product-image">
+          <span class="product-badge">POPULAR</span>
+          <button class="product-wishlist" aria-label="Add to wishlist"><i data-lucide="heart" class="ic"></i></button>
+          <img src="https://images.unsplash.com/photo-1615634260167-c8cdede054de?w=600" alt="Luxury Perfume">
+        </div>
+        <div class="product-info">
+          <span>CHANEL</span>
+          <h3>Bleu de Chanel</h3>
+          <p><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i> <small>(96 Reviews)</small></p>
+          <div class="product-price">₹8,499</div>
+        </div>
+      </div>
+
+      <!-- Product 3 -->
+      <div class="home-product-card">
+        <div class="product-image">
+          <button class="product-wishlist" aria-label="Add to wishlist"><i data-lucide="heart" class="ic"></i></button>
+          <img src="https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=600" alt="Luxury Perfume">
+        </div>
+        <div class="product-info">
+          <span>TOM FORD</span>
+          <h3>Oud Wood</h3>
+          <p><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i> <small>(84 Reviews)</small></p>
+          <div class="product-price">₹22,500</div>
+        </div>
+      </div>
+
+      <!-- Product 4 -->
+      <div class="home-product-card">
+        <div class="product-image">
+          <button class="product-wishlist" aria-label="Add to wishlist"><i data-lucide="heart" class="ic"></i></button>
+          <img src="https://images.unsplash.com/photo-1590736969955-71cc94901144?w=600" alt="Luxury Perfume">
+        </div>
+        <div class="product-info">
+          <span>BYREDO</span>
+          <h3>Gypsy Water</h3>
+          <p><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i> <small>(76 Reviews)</small></p>
+          <div class="product-price">₹18,200</div>
+        </div>
+      </div>
+
+      <!-- Product 5 -->
+      <div class="home-product-card">
+        <div class="product-image">
+          <span class="product-badge">NEW</span>
+          <button class="product-wishlist" aria-label="Add to wishlist"><i data-lucide="heart" class="ic"></i></button>
+          <img src="https://images.unsplash.com/photo-1595425970377-c9703cf48b6d?w=600" alt="Luxury Perfume">
+        </div>
+        <div class="product-info">
+          <span>CREED</span>
+          <h3>Aventus</h3>
+          <p><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i> <small>(110 Reviews)</small></p>
+          <div class="product-price">₹34,500</div>
+        </div>
+      </div>
+
+      <!-- Product 6 -->
+      <div class="home-product-card">
+        <div class="product-image">
+          <button class="product-wishlist" aria-label="Add to wishlist"><i data-lucide="heart" class="ic"></i></button>
+          <img src="https://images.unsplash.com/photo-1594035910387-fea47794261f?w=600" alt="Luxury Perfume">
+        </div>
+        <div class="product-info">
+          <span>ARMANI</span>
+          <h3>Acqua Di Gio</h3>
+          <p><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i> <small>(89 Reviews)</small></p>
+          <div class="product-price">₹10,500</div>
+        </div>
+      </div>
+
+      <!-- Product 7 -->
+      <div class="home-product-card">
+        <div class="product-image">
+          <button class="product-wishlist" aria-label="Add to wishlist"><i data-lucide="heart" class="ic"></i></button>
+          <img src="https://images.unsplash.com/photo-1615634260167-c8cdede054de?w=600" alt="Luxury Perfume">
+        </div>
+        <div class="product-info">
+          <span>MAISON FRANCIS KURKDJIAN</span>
+          <h3>Baccarat Rouge 540</h3>
+          <p><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i> <small>(102 Reviews)</small></p>
+          <div class="product-price">₹29,999</div>
+        </div>
+      </div>
+
+      <!-- Product 8 -->
+      <div class="home-product-card">
+        <div class="product-image">
+          <button class="product-wishlist" aria-label="Add to wishlist"><i data-lucide="heart" class="ic"></i></button>
+          <img src="https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=600" alt="Luxury Perfume">
+        </div>
+        <div class="product-info">
+          <span>LE LABO</span>
+          <h3>Santal 33</h3>
+          <p><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i> <small>(67 Reviews)</small></p>
+          <div class="product-price">₹21,500</div>
+        </div>
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- WHY CHOOSE US -->
+  <section class="benefits-section">
+
+    <div class="benefit-card">
+      <div class="benefit-icon"><i data-lucide="shield-check" class="ic ic-lg"></i></div>
+      <h3>Authentic Products</h3>
+      <p>100% genuine fragrances sourced from trusted brands.</p>
+    </div>
+
+    <div class="benefit-card">
+      <div class="benefit-icon"><i data-lucide="truck" class="ic ic-lg"></i></div>
+      <h3>Fast Delivery</h3>
+      <p>Quick and secure delivery right to your doorstep.</p>
+    </div>
+
+    <div class="benefit-card">
+      <div class="benefit-icon"><i data-lucide="gem" class="ic ic-lg"></i></div>
+      <h3>Premium Quality</h3>
+      <p>Discover carefully selected luxury fragrances.</p>
+    </div>
+
+    <div class="benefit-card">
+      <div class="benefit-icon"><i data-lucide="headphones" class="ic ic-lg"></i></div>
+      <h3>Customer Support</h3>
+      <p>Our team is always ready to assist you.</p>
+    </div>
+
+  </section>
+
+
+  <!-- SUMMER OFFER -->
+  <section class="summer-offer-section">
+
+    <div class="summer-offer-content">
+      <span>LIMITED TIME OFFER</span>
+      <h2>SUMMER ESSENTIALS</h2>
+      <h3>EXCLUSIVE COLLECTION</h3>
+
+      <p>
+        Refresh your fragrance collection with our exclusive
+        summer selections.
+      </p>
+
+      <div class="offer-discount">40% OFF</div>
+
+      <a href="/shop" class="summer-btn">SHOP NOW →</a>
+    </div>
+
+  </section>
+
+
+  <!-- BRAND STRIP -->
+  <section class="brands-section">
+
+    <p>EXPLORE THE WORLD'S FINEST FRAGRANCE BRANDS</p>
+
+    <div class="brands-list">
+      <span>DIOR</span>
+      <span>CHANEL</span>
+      <span>CREED</span>
+      <span>VERSACE</span>
+      <span>BYREDO</span>
+      <span>ARMANI</span>
+    </div>
+
+  </section>
+
+
+  <!-- TESTIMONIALS -->
+  <section class="testimonials-section">
+
+    <div class="section-heading centered-heading">
+      <div>
+        <span class="section-label">CUSTOMER STORIES</span>
+        <h2>Client Experiences</h2>
+      </div>
+    </div>
+
+    <div class="testimonials-grid">
+
+      <div class="testimonial-card">
+        <div class="testimonial-user">
+          <div class="user-avatar">A</div>
+          <div>
+            <h4>Arjun Kumar</h4>
+            <span>Verified Customer</span>
+          </div>
+        </div>
+        <p class="testimonial-stars"><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i></p>
+        <p>
+          Amazing fragrance collection! The quality and packaging
+          were excellent. Really happy with my purchase.
+        </p>
+      </div>
+
+      <div class="testimonial-card">
+        <div class="testimonial-user">
+          <div class="user-avatar">S</div>
+          <div>
+            <h4>Sarah Thomas</h4>
+            <span>Verified Customer</span>
+          </div>
+        </div>
+        <p class="testimonial-stars"><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i></p>
+        <p>
+          I loved the perfume I ordered. The fragrance lasts long
+          and the delivery was smooth and quick.
+        </p>
+      </div>
+
+      <div class="testimonial-card">
+        <div class="testimonial-user">
+          <div class="user-avatar">R</div>
+          <div>
+            <h4>Rahul Menon</h4>
+            <span>Verified Customer</span>
+          </div>
+        </div>
+        <p class="testimonial-stars"><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i><i data-lucide="star" class="ic ic-sm ic-star-on"></i></p>
+        <p>
+          Excellent shopping experience. Great collection and
+          beautiful presentation. Definitely ordering again!
+        </p>
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- NEWSLETTER -->
+  <section class="newsletter-section">
+
+    <span>JOIN THE PERFUME WORLD</span>
+
+    <h2>Stay in the World of Fragrance</h2>
+
+    <p>
+      Be the first to discover new arrivals, exclusive offers
+      and fragrance inspiration.
+    </p>
+
+    <form class="home-newsletter-form" id="homeNewsletterForm">
+      <input
+        type="email"
+        id="homeNewsletterEmail"
+        placeholder="Enter your email address"
+        required
+      >
+      <button type="submit">SUBSCRIBE →</button>
+    </form>
+
+    <p class="newsletter-feedback" id="newsletterFeedback"></p>
+
+  </section>
+
+
+  <!-- FOLLOW OUR WORLD -->
+  <section class="follow-section">
+
+    <div class="section-heading">
+      <div>
+        <span class="section-label">SOCIAL COMMUNITY</span>
+        <h2>Follow Our World</h2>
+      </div>
+
+      <a href="#" class="view-all-link">@perfumeworld</a>
+    </div>
+
+    <div class="social-gallery">
+
+      <img src="https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=600" alt="Perfume lifestyle">
+      <img src="https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=600" alt="Beauty collection">
+      <img src="https://images.unsplash.com/photo-1547887538-e3a2f32cb1cc?w=600" alt="Luxury perfume">
+      <img src="https://images.unsplash.com/photo-1616949755610-8c9bbc08f138?w=600" alt="Perfume collection">
+
+    </div>
+
+  </section>
+
+
+  <%- include("partials/footer") %>
+
+  <script src="/user/js/main.js" defer></script>
+
+</body>
+</html>

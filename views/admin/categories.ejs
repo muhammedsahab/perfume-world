@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>
+    <%= title %>
+  </title>
+  <link rel="stylesheet" href="/admin/css/admin.css">
+</head>
+
+<body>
+  <div class="admin-layout">
+
+    <%- include("partials/sidebar") %>
+
+      <main class="main-content">
+
+        <%- include("partials/topbar") %>
+
+          <div class="user-management-content">
+
+            <section class="um-page-header">
+              <div>
+                <h1>Category Management</h1>
+                <p>Create, edit, list or unlist categories. Deleted categories are archived, never erased.</p>
+                <div class="pw-header-actions">
+                  <button type="button" class="pw-btn" id="addCategoryButton">+ Add Category</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- SEARCH / FILTER (handled by MongoDB through query parameters) -->
+            <form method="GET" action="/admin/categories" class="um-filter-panel" id="categoryFilterForm">
+
+              <div class="um-filter-field um-search-field">
+                <label for="categorySearch">SEARCH</label>
+                <div class="um-input-wrap">
+                  <span><i data-lucide="search"></i></span>
+                  <input type="text" id="categorySearch" name="q" maxlength="60" value="<%= filters.q %>"
+                    placeholder="Search category name...">
+                </div>
+              </div>
+
+              <div class="um-filter-field">
+                <label for="categoryStatus">STATUS</label>
+                <select id="categoryStatus" name="status">
+                  <option value="all" <%=filters.status==='all' ? 'selected' : '' %>>All</option>
+                  <option value="listed" <%=filters.status==='listed' ? 'selected' : '' %>>Listed</option>
+                  <option value="unlisted" <%=filters.status==='unlisted' ? 'selected' : '' %>>Unlisted</option>
+                </select>
+              </div>
+
+              <div class="um-filter-field">
+                <label for="categoryLimit">PER PAGE</label>
+                <select id="categoryLimit" name="limit">
+                  <% limits.forEach((n)=> { %>
+                    <option value="<%= n %>" <%=filters.limit===n ? 'selected' : '' %>><%= n %>
+                    </option>
+                    <% }); %>
+                </select>
+              </div>
+
+              <div class="um-filter-buttons">
+                <button type="submit">Search</button>
+                <% if (filters.q || filters.status !=='all' || filters.limit !==10) { %>
+                  <a href="<%= clearUrl %>" class="pw-clear-link" title="Clear search and filters">Clear</a>
+                  <% } %>
+              </div>
+
+            </form>
+
+            <section class="um-table-card">
+              <div class="um-table-scroll">
+                <table class="um-users-table">
+                  <thead>
+                    <tr>
+                      <th>CATEGORY</th>
+                      <th>DESCRIPTION</th>
+                      <th>PRODUCTS</th>
+                      <th>STATUS</th>
+                      <th>CREATED (NEWEST FIRST)</th>
+                      <th>ACTIONS</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% categories.forEach((category)=> { %>
+                      <tr data-id="<%= category._id %>" data-name="<%= category.name %>"
+                        data-description="<%= category.description %>" data-listed="<%= category.isListed %>" data-product-count="<%= category.productCount %>">
+                        <td><strong>
+                            <%= category.name %>
+                          </strong><br><small>
+                            <%= category.slug %>
+                          </small></td>
+                        <td>
+                          <%= category.description || '—' %>
+                        </td>
+                        <td>
+                          <%= category.productCount %>
+                        </td>
+                        <td>
+                          <span class="um-status <%= category.isListed ? 'pw-status-listed' : 'pw-status-unlisted' %>">
+                            ● <%= category.isListed ? 'Listed' : 'Unlisted' %>
+                          </span>
+                        </td>
+                        <td>
+                          <%= new Date(category.createdAt).toLocaleDateString('en-IN', { day: '2-digit' , month: 'short'
+                            , year: 'numeric' }) %>
+                        </td>
+
+                        <td class="um-row-actions">
+                          <button type="button" class="edit-category" title="Edit category" aria-label="Edit category">
+                            <i data-lucide="pencil"></i>
+                          </button>
+
+                          <button type="button" class="toggle-category"
+                            title="<%= category.isListed ? 'Unlist category' : 'List category' %>"
+                            aria-label="<%= category.isListed ? 'Unlist category' : 'List category' %>">
+                            <% if (category.isListed) { %>
+                              <i data-lucide="eye-off"></i>
+                              <% } else { %>
+                                <i data-lucide="eye"></i>
+                                <% } %>
+                          </button>
+
+                          <button type="button" class="delete-category" title="Delete category"
+                            aria-label="Delete category">
+                            <i data-lucide="trash-2"></i>
+                          </button>
+                        </td>
+
+                      </tr>
+                      <% }); %>
+                  </tbody>
+                </table>
+
+                <% if (categories.length===0) { %>
+                  <div class="pw-empty">
+                    <% if (filters.q || filters.status !=='all' ) { %>
+                      No categories match your search. <a href="<%= clearUrl %>">Clear search</a>
+                      <% } else { %>
+                        No categories yet. Use “Add Category” to create the first one.
+                        <% } %>
+                  </div>
+                  <% } %>
+              </div>
+
+              <div class="um-pagination">
+                <div class="um-pagination-info">
+                  Showing <strong>
+                    <%= pagination.start %>-<%= pagination.end %>
+                  </strong>
+                  of <strong>
+                    <%= pagination.total %>
+                  </strong> categories
+                  &nbsp;•&nbsp; Page <strong>
+                    <%= pagination.page %>
+                  </strong> of <strong>
+                    <%= pagination.totalPages %>
+                  </strong>
+                </div>
+
+                <div class="um-pagination-buttons">
+                  <a class="pw-page <%= pagination.hasPrev ? '' : 'disabled' %>"
+                    href="<%= pagination.hasPrev ? pagination.prevUrl : '#' %>"><i data-lucide="chevron-left"></i> Previous</a>
+                  <% for (let n=Math.max(1, pagination.page - 2); n <=Math.min(pagination.totalPages, pagination.page +
+                    2); n++) { %>
+                    <a class="pw-page <%= n === pagination.page ? 'current-page' : '' %>"
+                      href="<%= pagination.pageUrl(n) %>">
+                      <%= n %>
+                    </a>
+                    <% } %>
+                      <a class="pw-page <%= pagination.hasNext ? '' : 'disabled' %>"
+                        href="<%= pagination.hasNext ? pagination.nextUrl : '#' %>">Next <i data-lucide="chevron-right"></i></a>
+                </div>
+              </div>
+            </section>
+
+          </div>
+      </main>
+  </div>
+
+  <!-- ADD / EDIT MODAL -->
+  <div class="um-modal-overlay" id="categoryModal">
+    <div class="um-modal pw-modal-wide">
+      <button class="um-modal-close" type="button" data-close-modal aria-label="Close"><i data-lucide="x"></i></button>
+      <span class="um-modal-eyebrow" id="categoryModalEyebrow">NEW CATEGORY</span>
+      <h2 id="categoryModalTitle">Add Category</h2>
+
+      <form id="categoryForm" novalidate>
+        <input type="hidden" id="categoryId">
+
+        <div class="pw-form-error" id="categoryFormError" hidden></div>
+
+        <div class="pw-field">
+          <label for="categoryName">Category name</label>
+          <input type="text" id="categoryName" maxlength="60" required>
+          <div class="pw-field-error" data-error-for="name"></div>
+        </div>
+
+        <div class="pw-field">
+          <label for="categoryDescription">Description (optional)</label>
+          <textarea id="categoryDescription" maxlength="300"></textarea>
+          <div class="pw-field-error" data-error-for="description"></div>
+        </div>
+
+        <!-- <label class="pw-check"><input type="checkbox" id="categoryListed" checked> Listed on the storefront</label> -->
+
+        <div class="um-modal-actions">
+          <button type="button" class="modal-cancel" data-close-modal>Cancel</button>
+          <button type="submit" class="modal-primary" id="categorySubmit">Save category</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- DELETE CONFIRMATION -->
+  <div class="um-modal-overlay" id="categoryDeleteModal">
+    <div class="um-modal">
+      <button class="um-modal-close" type="button" data-close-modal aria-label="Close"><i data-lucide="x"></i></button>
+      <h2>Delete category?</h2>
+      <p id="categoryDeleteText"></p>
+      <div class="um-modal-actions">
+        <button type="button" class="modal-cancel" data-close-modal>Keep category</button>
+        <button type="button" class="modal-primary" id="confirmCategoryDelete">Delete category</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="pw-toast-stack" id="toastStack" aria-live="polite"></div>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <script src="/admin/js/admin.js" defer></script>
+  <script src="/admin/js/admin-common.js" defer></script>
+  <script src="/admin/js/categories.js" defer></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+<script>
+  lucide.createIcons();
+</script>
+</body>
+
+</html>

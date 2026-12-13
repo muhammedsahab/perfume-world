@@ -1,0 +1,495 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Secure Checkout | Perfume World</title>
+
+  <link rel="stylesheet" href="/user/css/style.css">
+  <link rel="stylesheet" href="/user/css/feedback.css">
+</head>
+
+<body>
+
+  <%- include("partials/navbar", { activePage: "" }) %>
+
+  <main class="checkout-page">
+
+    <!-- BREADCRUMB -->
+    <div class="checkout-breadcrumb">
+      <a href="/">Home</a> /
+      <a href="/cart">Cart</a> /
+      <span>Checkout</span>
+    </div>
+
+    <!-- PAGE HEADING -->
+    <div class="checkout-heading">
+      <h1>Secure Checkout</h1>
+      <p>Complete your order and indulge in luxury fragrances.</p>
+    </div>
+
+    <!-- CHECKOUT STEPS -->
+    <div class="checkout-steps">
+      <div class="checkout-step active">
+        <span>1</span>
+        <p>Cart</p>
+      </div>
+
+      <div class="checkout-step active">
+        <span>2</span>
+        <p>Checkout</p>
+      </div>
+
+      <div class="checkout-step">
+        <span>3</span>
+        <p>Payment</p>
+      </div>
+
+      <div class="checkout-step">
+        <span>4</span>
+        <p>Confirmation</p>
+      </div>
+    </div>
+
+    <!-- CHECKOUT LAYOUT -->
+    <div class="checkout-layout">
+
+      <!-- LEFT SIDE -->
+      <section class="checkout-main">
+
+        <!-- DELIVERY ADDRESS -->
+        <section class="checkout-card">
+
+          <div class="checkout-card-heading">
+            <div>
+              <span class="checkout-section-number">01</span>
+              <h2>Delivery Address</h2>
+            </div>
+
+            <a href="/address-management">Manage Addresses</a>
+          </div>
+
+          <div class="checkout-address-list">
+
+            <% if (addresses.length === 0) { %>
+              <div class="checkout-no-address">
+                <p><strong>You need a delivery address to place a Cash on Delivery order.</strong></p>
+                <p>You have no saved addresses yet. Add one now — you will return to checkout right after saving it.</p>
+                <a href="/add-address?next=/checkout" class="checkout-add-address">+ Add Delivery Address</a>
+              </div>
+            <% } %>
+
+            <% addresses.forEach((a, i) => { %>
+
+              <label class="checkout-address-option <%= i === 0 ? 'selected' : '' %>">
+
+                <input
+                  type="radio"
+                  name="deliveryAddress"
+                  value="<%= a._id %>"
+                  <%= i === 0 ? 'checked' : '' %>
+                >
+
+                <div class="checkout-address-content">
+
+                  <div class="address-label-row">
+                    <strong><%= a.fullName %></strong>
+                    <span class="address-tag"><%= a.addressType %></span>
+                  </div>
+
+                  <p><%= a.house %>, <%= a.street %></p>
+                  <p><%= a.area %>, <%= a.city %>, <%= a.state %> <%= a.pincode %></p>
+                  <p><%= a.country %></p>
+                  <small><%= a.phone %></small>
+
+                </div>
+
+                <span class="address-check"><i data-lucide="circle-check" class="ic"></i></span>
+
+              </label>
+
+            <% }); %>
+
+          </div>
+
+          <a href="/add-address?next=/checkout" class="checkout-add-address">
+            <i data-lucide="plus" class="ic ic-sm"></i> Add New Address
+          </a>
+
+        </section>
+
+
+        <!-- DELIVERY OPTIONS -->
+        <section class="checkout-card">
+
+          <div class="checkout-card-heading">
+            <div>
+              <span class="checkout-section-number">02</span>
+              <h2>Delivery Options</h2>
+            </div>
+          </div>
+
+          <div class="checkout-delivery-options">
+
+            <label class="delivery-option selected">
+
+              <input
+                type="radio"
+                name="deliveryOption"
+                value="standard"
+                checked
+              >
+
+              <div>
+                <strong>Standard Shipping</strong>
+                <p>Delivery in 3–5 business days</p>
+                <span>FREE</span>
+              </div>
+
+            </label>
+
+
+            <label class="delivery-option">
+
+              <input
+                type="radio"
+                name="deliveryOption"
+                value="express"
+              >
+
+              <div>
+                <strong>Express Delivery</strong>
+                <p>Delivery in 1–2 business days</p>
+                <span>₹199</span>
+              </div>
+
+            </label>
+
+          </div>
+
+        </section>
+
+
+        <!-- PAYMENT METHODS -->
+        <section class="checkout-card" id="paymentMethodsSection">
+
+          <div class="checkout-card-heading">
+
+            <div>
+              <span class="checkout-section-number">03</span>
+              <h2>Payment Methods</h2>
+            </div>
+
+            <span class="payment-secure-label">
+              <i data-lucide="lock" class="ic ic-sm"></i> Secure Payment
+            </span>
+
+          </div>
+
+
+          <div class="payment-method-list">
+
+            <!-- CASH ON DELIVERY -->
+            <label class="payment-method selected">
+
+              <input
+                type="radio"
+                name="paymentMethod"
+                value="cod"
+                checked
+              >
+
+              <span><i data-lucide="banknote" class="ic"></i> Cash on Delivery</span>
+
+            </label>
+
+
+            <!-- UPI -->
+            <label
+              class="payment-method"
+              style="opacity: .55; cursor: not-allowed;"
+              title="Coming soon"
+            >
+
+              <input
+                type="radio"
+                name="paymentMethod"
+                value="upi"
+                disabled
+              >
+
+              <span>
+                UPI <small>(coming soon)</small>
+              </span>
+
+            </label>
+
+
+            <!-- RAZORPAY -->
+            <label
+              class="payment-method"
+              style="opacity: .55; cursor: not-allowed;"
+              title="Coming soon"
+            >
+
+              <input
+                type="radio"
+                name="paymentMethod"
+                value="razorpay"
+                disabled
+              >
+
+              <span>
+                Razorpay <small>(coming soon)</small>
+              </span>
+
+            </label>
+
+
+            <!-- WALLET -->
+            <label
+              class="payment-method"
+              style="opacity: .55; cursor: not-allowed;"
+              title="Coming soon"
+            >
+
+              <input
+                type="radio"
+                name="paymentMethod"
+                value="wallet"
+                disabled
+              >
+
+              <span>
+                Wallet Money <small>(coming soon)</small>
+              </span>
+
+            </label>
+
+          </div>
+
+
+          <!-- COD DETAILS -->
+          <div class="payment-detail-box" id="codDetails">
+
+            <h3>Cash on Delivery</h3>
+
+            <p>
+              Pay in cash when your order arrives.
+              Online payment methods will be available soon.
+            </p>
+
+          </div>
+
+        </section>
+
+
+        <!-- COUPON AND NOTES -->
+        <div class="checkout-extra-grid">
+
+          <!-- COUPON -->
+          <section class="checkout-card">
+
+            <h3>Apply Coupon</h3>
+
+            <% if (totals.coupon) { %>
+              <p id="checkoutCouponFeedback">
+                Coupon <strong><%= totals.coupon.code %></strong> applied — you save ₹<%= totals.couponDiscount.toLocaleString('en-IN') %>.
+                <button type="button" id="removeCheckoutCoupon" style="margin-left:8px;text-decoration:underline;background:none;border:0;cursor:pointer;">Remove</button>
+              </p>
+            <% } else { %>
+              <div class="checkout-coupon-input">
+
+                <input
+                  type="text"
+                  id="checkoutCoupon"
+                  placeholder="Enter coupon code"
+                  autocomplete="off"
+                >
+
+                <button type="button" id="checkoutApplyCoupon">
+                  APPLY
+                </button>
+
+              </div>
+
+              <p id="checkoutCouponFeedback"><%= totals.couponMessage || '' %></p>
+            <% } %>
+
+          </section>
+
+
+          <!-- ORDER NOTES -->
+          <section class="checkout-card">
+
+            <h3>Order Notes</h3>
+
+            <textarea
+              id="checkoutNotes"
+              rows="4"
+              placeholder="Any special instructions for your order..."
+            ></textarea>
+
+          </section>
+
+        </div>
+
+      </section>
+
+
+      <!-- RIGHT SIDE: ORDER SUMMARY -->
+      <aside class="checkout-sidebar">
+
+        <section class="checkout-summary-card">
+
+          <h2>Order Summary</h2>
+
+
+          <!-- PRODUCTS -->
+          <div id="checkoutProducts" class="checkout-products">
+
+            <% lines.forEach((l) => { %>
+
+              <div class="checkout-product">
+
+                <% if (l.image) { %>
+                  <img src="<%= l.image %>" alt="<%= l.name %>">
+                <% } %>
+
+                <div>
+                  <h4><%= l.name %></h4>
+                  <p><%= l.size %>ml × <%= l.quantity %></p>
+                </div>
+
+                <strong>
+                  ₹<%= l.lineTotal.toLocaleString('en-IN') %>
+                </strong>
+
+              </div>
+
+            <% }); %>
+
+          </div>
+
+
+          <!-- SUBTOTAL -->
+          <div class="checkout-summary-line">
+            <span>Subtotal</span>
+
+            <strong id="checkoutSubtotal">
+              ₹<%= totals.subtotal.toLocaleString('en-IN') %>
+            </strong>
+          </div>
+
+
+          <!-- DISCOUNT -->
+          <div class="checkout-summary-line">
+            <span>Discount</span>
+
+            <strong id="checkoutDiscount">
+              −₹<%= totals.discount.toLocaleString('en-IN') %>
+            </strong>
+          </div>
+
+
+          <!-- SHIPPING -->
+          <div class="checkout-summary-line">
+            <span>Shipping</span>
+
+            <strong id="checkoutShipping">FREE</strong>
+          </div>
+
+
+          <!-- TAX -->
+          <div class="checkout-summary-line">
+            <span>Tax</span>
+
+            <strong id="checkoutTax">Included</strong>
+          </div>
+
+
+          <!-- TOTAL -->
+          <div class="checkout-total-line">
+
+            <span>Total Payable</span>
+
+            <strong
+              id="checkoutTotal"
+              data-base="<%= totals.total %>"
+            >
+              ₹<%= totals.total.toLocaleString('en-IN') %>
+            </strong>
+
+          </div>
+
+
+          <!-- CHECKOUT MESSAGE -->
+          <p
+            id="checkoutMessage"
+            class="otp-inline-message"
+            role="alert"
+            aria-live="polite"
+            hidden
+          ></p>
+
+
+          <!-- PLACE ORDER BUTTON (never silently disabled: clicking without
+               an address explains what to do — see store.js) -->
+          <button
+            type="button"
+            id="placeOrderBtn"
+            class="place-order-btn"
+          >
+            PLACE ORDER →
+          </button>
+
+
+          <p class="checkout-secure-note">
+            <i data-lucide="lock" class="ic ic-sm"></i> Your information is safe and secure.
+          </p>
+
+        </section>
+
+
+        <!-- BENEFITS -->
+        <div class="checkout-benefit">
+
+          <span><i data-lucide="truck" class="ic"></i></span>
+
+          <div>
+            <strong>Free Shipping</strong>
+            <p>On eligible orders</p>
+          </div>
+
+        </div>
+
+
+        <div class="checkout-benefit">
+
+          <span><i data-lucide="shield-check" class="ic"></i></span>
+
+          <div>
+            <strong>100% Authentic</strong>
+            <p>Genuine luxury fragrances</p>
+          </div>
+
+        </div>
+
+      </aside>
+
+    </div>
+
+  </main>
+
+
+  <!-- FOOTER -->
+  <%- include("partials/footer") %>
+
+
+  <!-- JAVASCRIPT -->
+  <script src="/user/js/main.js" defer></script>
+  <script src="/user/js/store.js" defer></script>
+
+</body>
+</html>

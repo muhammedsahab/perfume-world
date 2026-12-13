@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Change Email | Perfume World</title>
+  <link rel="stylesheet" href="/user/css/style.css">
+  <link rel="stylesheet" href="/user/css/feedback.css">
+</head>
+<body>
+
+  <%- include("partials/navbar", { activePage: "account" }) %>
+
+  <main class="change-email-page">
+
+    <div class="change-email-breadcrumb">
+      <a href="/">Home</a> ›
+      <a href="/dashboard">My Account</a> ›
+      <span>Security</span> › Change Email
+    </div>
+
+    <header class="change-email-heading">
+      <h1>Change Email Address</h1>
+      <p>Update your email address to receive order updates, invoices, and account notifications.</p>
+    </header>
+
+    <div class="change-email-layout">
+
+      <!-- LEFT FORM -->
+      <section class="change-email-form-card">
+
+        <h2>Update Your Credentials</h2>
+
+        <% if (typeof error !== "undefined" && error) { %>
+          <div class="auth-server-error" role="alert"><span><%= error %></span></div>
+        <% } %>
+        <% if (typeof flash !== "undefined" && flash) { %>
+          <div class="auth-notice auth-notice-<%= flash.type %>" role="status"><span><%= flash.message %></span></div>
+        <% } %>
+
+        <form action="/change-email" method="POST" id="changeEmailForm">
+
+          <!-- CURRENT PASSWORD -->
+          <div class="change-email-field current-email-field">
+            <label for="emailCurrentPassword">CURRENT PASSWORD</label>
+
+            <div class="change-email-input-wrap">
+              <input
+                type="password"
+                name="currentPassword"
+                id="emailCurrentPassword"
+                placeholder="Enter your current password"
+                required
+              >
+
+              <button
+                type="button"
+                data-email-toggle="emailCurrentPassword"
+                aria-label="Show or hide password"
+              ><i data-lucide="eye" class="ic"></i></button>
+            </div>
+          </div>
+
+          <!-- EMAIL INPUTS -->
+          <div class="change-email-fields-grid">
+
+            <div class="change-email-field">
+              <label for="newEmail">NEW EMAIL ADDRESS</label>
+
+              <input
+                type="email"
+                id="newEmail"
+                name="newEmail"
+                placeholder="name@example.com"
+                required
+              >
+            </div>
+
+            <div class="change-email-field">
+              <label for="confirmNewEmail">CONFIRM NEW EMAIL ADDRESS</label>
+
+              <input
+                type="email"
+                id="confirmNewEmail"
+                name="confirmEmail"
+                placeholder="Confirm your new email"
+                required
+              >
+            </div>
+
+          </div>
+
+          <!-- VALIDATION CHECKLIST -->
+          <div class="change-email-validation">
+
+            <label>
+              <input type="checkbox" id="validEmailFormat" disabled>
+              Valid email format
+            </label>
+
+            <label>
+              <input type="checkbox" id="differentEmail" disabled>
+              Different from current email
+            </label>
+
+            <label>
+              <input type="checkbox" id="matchingEmails" disabled>
+              Email addresses match
+            </label>
+
+          </div>
+
+          <!-- ACTION BUTTONS -->
+          <div class="change-email-actions">
+
+            <button type="submit" class="change-email-submit">
+              Update Email Address
+            </button>
+
+            <a href="/dashboard" class="change-email-cancel">
+              Cancel
+            </a>
+
+            <button type="reset" class="change-email-reset">
+              <i data-lucide="rotate-ccw" class="ic ic-sm"></i> Reset Form
+            </button>
+
+          </div>
+
+        </form>
+
+      </section>
+
+      <!-- RIGHT SIDEBAR -->
+      <aside class="change-email-sidebar">
+
+        <div class="current-account-card">
+
+          <div class="current-account-heading">
+            <h2>Current Account</h2>
+            <span><i data-lucide="badge-check" class="ic ic-sm"></i> Verified</span>
+          </div>
+
+          <div class="current-account-email">
+            <span><i data-lucide="mail" class="ic"></i></span>
+
+            <div>
+              <small>PRIMARY EMAIL</small>
+
+              <strong id="currentAccountEmail">
+                <%= user.email %>
+              </strong>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="email-security-notice">
+
+          <h2>Security Notice</h2>
+
+          <ul>
+            <li>Changing your email requires password re-verification for your protection.</li>
+
+            <li>A 6-digit verification code will be sent to your new email address.</li>
+
+            <li>Your account information will remain connected to your existing account.</li>
+          </ul>
+
+        </div>
+
+      </aside>
+
+    </div>
+
+    <!-- HELP SECTION -->
+    <section class="change-email-help">
+
+      <h2>Need Help?</h2>
+
+      <p>Our concierge team is available 24/7 to assist with your account.</p>
+
+      <div class="change-email-help-links">
+        <a href="/contact">▢ Live Chat</a>
+        <a href="/contact"><i data-lucide="mail" class="ic ic-sm"></i> Contact Support</a>
+        <a href="/faq"><i data-lucide="circle-help" class="ic ic-sm"></i> Read FAQ</a>
+      </div>
+
+    </section>
+
+  </main>
+
+  <%- include("partials/footer") %>
+
+  <script src="/user/js/main.js" defer></script>
+  <script src="/user/js/notify.js" defer></script>
+  <script src="/user/js/profile.js" defer></script>
+
+</body>
+</html>

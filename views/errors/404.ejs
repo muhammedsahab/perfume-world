@@ -1,0 +1,8 @@
+<%- include("error", {
+  code: 404,
+  eyebrow: "PAGE NOT FOUND",
+  heading: "This page has vanished like a fading scent",
+  message: "The page you are looking for doesn't exist or may have been moved. Let's help you find your way back.",
+  homeUrl: typeof homeUrl !== "undefined" ? homeUrl : "/",
+  homeLabel: typeof homeLabel !== "undefined" ? homeLabel : "BACK TO HOME"
+}) %>

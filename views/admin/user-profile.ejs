@@ -1,0 +1,111 @@
+<% const inr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN'); %>
+<% const fmt = (d) => d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'; %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/admin/css/admin.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <%- include("partials/sidebar") %>
+    <main class="main-content">
+      <%- include("partials/topbar") %>
+
+      <div class="user-management-content" id="userProfile" data-id="<%= user._id %>" data-blocked="<%= user.isBlocked ? 'true' : 'false' %>">
+        <div class="pw-breadcrumb"><a href="/admin/dashboard">Dashboard</a> / <a href="/admin/users">Users</a> / <b>Profile</b></div>
+
+        <section class="um-page-header">
+          <div class="pw-header-row" style="width:100%">
+            <div class="um-user-cell">
+              <% if (user.profileImage) { %>
+                <img class="pw-thumb" style="width:64px;height:64px;border-radius:50%" src="<%= user.profileImage %>" alt="">
+              <% } else { %>
+                <span class="sidebar-user-avatar" style="width:64px;height:64px;font-size:24px"><%= (user.name || 'U').charAt(0).toUpperCase() %></span>
+              <% } %>
+              <div>
+                <h1 style="margin:0"><%= user.name %></h1>
+                <span class="um-status <%= user.isBlocked ? 'blocked-status' : 'active-status' %>">● <%= user.isBlocked ? 'Blocked' : 'Active' %></span>
+                <span class="pw-meta">Member since <%= fmt(user.createdAt) %></span>
+              </div>
+            </div>
+            <div class="pw-header-actions">
+              <a class="pw-btn secondary" href="/admin/users">← Back to users</a>
+              <button type="button" class="pw-btn <%= user.isBlocked ? '' : 'danger' %>" id="blockToggle"><%= user.isBlocked ? 'Unblock account' : 'Block account' %></button>
+            </div>
+          </div>
+        </section>
+
+        <p class="pw-meta">This page is read-only. Administrators can view customer details and block or unblock an account, but cannot edit customer information.</p>
+
+        <div class="pw-stat-grid" style="grid-template-columns:repeat(3,1fr)">
+          <div class="pw-stat"><span>ORDERS</span><strong><%= stats.orders %></strong></div>
+          <div class="pw-stat"><span>TOTAL SPENT</span><strong style="font-size:24px"><%= inr(stats.spent) %></strong></div>
+          <div class="pw-stat"><span>WISHLIST ITEMS</span><strong><%= stats.wishlist %></strong></div>
+        </div>
+
+        <div class="pw-two-col" style="grid-template-columns:1fr 1fr">
+          <div class="pw-card">
+            <h3>Personal Information</h3>
+            <div class="pw-toggle"><span class="pw-meta">Full name</span><b><%= user.name %></b></div>
+            <div class="pw-toggle"><span class="pw-meta">Username</span><b><%= user.username || '—' %></b></div>
+            <div class="pw-toggle"><span class="pw-meta">Email</span><b><%= user.email %></b></div>
+            <div class="pw-toggle"><span class="pw-meta">Phone</span><b><%= user.phone || '—' %></b></div>
+            <div class="pw-toggle"><span class="pw-meta">Email verified</span><b><%= user.isVerified ? 'Yes' : 'No' %></b></div>
+            <div class="pw-toggle"><span class="pw-meta">Sign-in method</span><b><%= user.googleId ? 'Google' : 'Email & password' %></b></div>
+          </div>
+
+          <div class="pw-card">
+            <h3>Saved Addresses (<%= addresses.length %>)</h3>
+            <% if (addresses.length === 0) { %><p class="pw-meta">This customer has not saved any addresses.</p><% } %>
+            <% addresses.forEach((a) => { %>
+              <div style="padding:10px 0;border-bottom:1px solid #eef0f5">
+                <b><%= a.fullName %></b> <span class="pw-pill"><%= a.addressType %></span><br>
+                <span class="pw-meta"><%= a.house %>, <%= a.street %>, <%= a.area %>, <%= a.city %>, <%= a.state %> <%= a.pincode %> · <%= a.phone %></span>
+              </div>
+            <% }); %>
+          </div>
+        </div>
+
+        <div class="pw-card">
+          <h3>Recent Orders</h3>
+          <% if (orders.length === 0) { %><p class="pw-meta">No orders yet.</p><% } else { %>
+            <table class="um-users-table">
+              <thead><tr><th>ORDER</th><th>DATE</th><th>STATUS</th><th>TOTAL</th></tr></thead>
+              <tbody>
+                <% orders.forEach((o) => { %>
+                  <tr><td><a href="/admin/orders/<%= o._id %>">#<%= o.orderNumber %></a></td><td><%= fmt(o.createdAt) %></td><td><span class="pw-pill"><%= o.status.replace('_', ' ') %></span></td><td><b><%= inr(o.total) %></b></td></tr>
+                <% }); %>
+              </tbody>
+            </table>
+          <% } %>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="pw-toast-stack" id="toastStack" aria-live="polite"></div>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <script src="/admin/js/admin.js" defer></script>
+  <script src="/admin/js/admin-common.js" defer></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var root = document.getElementById("userProfile");
+      var button = document.getElementById("blockToggle");
+      var busy = false;
+      button.addEventListener("click", async function () {
+        if (busy) return;
+        var blocked = root.dataset.blocked === "true";
+        if (!window.confirm(blocked ? "Unblock this account?" : "Block this account? The customer will not be able to sign in.")) return;
+        busy = true; button.disabled = true;
+        var result = await pwRequest("/admin/users/" + root.dataset.id + (blocked ? "/unblock" : "/block"), { method: "POST" });
+        if (result.ok) { pwToast(blocked ? "Account unblocked." : "Account blocked.", "success"); setTimeout(function () { location.reload(); }, 700); }
+        else { pwToast(result.data.error || result.message || "Unable to update the account.", "error"); busy = false; button.disabled = false; }
+      });
+    });
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</body>
+</html>

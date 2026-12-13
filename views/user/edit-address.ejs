@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Address | Perfume World</title>
+  <link rel="stylesheet" href="/user/css/style.css">
+  <link rel="stylesheet" href="/user/css/feedback.css">
+</head>
+
+<body>
+
+  <%# The saved address fills the same form used for adding %>
+  <% const formData = typeof address !== "undefined" && address ? address : {}; %>
+
+  <%- include("partials/navbar", { activePage: "" }) %>
+
+    <main class="add-address-page">
+
+      <!-- BREADCRUMB -->
+      <div class="add-address-breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <a href="/address-management">My Addresses</a>
+        <span>/</span>
+        <strong>Edit Address</strong>
+      </div>
+
+      <!-- PAGE HEADER -->
+      <div class="add-address-heading">
+        <a href="/address-management" class="address-back-link">
+          ← Back to Addresses
+        </a>
+
+        <h1>Edit Address</h1>
+        <p>Update your delivery details.</p>
+      </div>
+
+      <div class="add-address-layout">
+
+        <!-- LEFT SIDE: ADDRESS FORM -->
+        <section class="add-address-form-card">
+
+          <% if (typeof error !== 'undefined' && error) { %>
+            <div class="address-alert-banner error">
+              <span><%= error %></span>
+            </div>
+          <% } %>
+
+          <form id="addAddressForm" method="POST" action="/edit-address/<%= formData._id %>" novalidate>
+
+            <!-- CONTACT INFORMATION -->
+            <div class="address-form-section">
+
+              <div class="address-form-section-title">
+                <span>01</span>
+                <div>
+                  <h2>Contact Information</h2>
+                  <p>Who should we contact regarding this delivery?</p>
+                </div>
+              </div>
+
+              <div class="address-form-grid">
+
+                <div class="address-form-group <%= typeof fieldErrors !== 'undefined' && fieldErrors.fullName ? 'has-error' : '' %>">
+                  <label for="addressFullName">
+                    Full Name <span>*</span>
+                  </label>
+                  <input type="text" id="addressFullName" name="fullName" placeholder="Enter your full name"
+                    value="<%= typeof formData !== 'undefined' && formData.fullName ? formData.fullName : '' %>">
+                  <div class="field-error-msg" id="fullNameError"><%= typeof fieldErrors !== 'undefined' && fieldErrors.fullName ? fieldErrors.fullName : '' %></div>
+                </div>
+
+                <div class="address-form-group <%= typeof fieldErrors !== 'undefined' && fieldErrors.email ? 'has-error' : '' %>">
+                  <label for="addressEmail">Email Address</label>
+                  <input type="email" id="addressEmail" name="email" placeholder="example@email.com"
+                    value="<%= typeof formData !== 'undefined' && formData.email ? formData.email : '' %>">
+                  <div class="field-error-msg" id="emailError"><%= typeof fieldErrors !== 'undefined' && fieldErrors.email ? fieldErrors.email : '' %></div>
+                </div>
+
+                <div class="address-form-group <%= typeof fieldErrors !== 'undefined' && fieldErrors.phone ? 'has-error' : '' %>">
+                  <label for="addressPhone">
+                    Phone Number <span>*</span>
+                  </label>
+                  <input type="tel" id="addressPhone" name="phone" placeholder="10-digit mobile number"
+                    maxlength="10" value="<%= typeof formData !== 'undefined' && formData.phone ? formData.phone : '' %>">
+                  <div class="field-error-msg" id="phoneError"><%= typeof fieldErrors !== 'undefined' && fieldErrors.phone ? fieldErrors.phone : '' %></div>
+                </div>
+
+                <div class="address-form-group <%= typeof fieldErrors !== 'undefined' && fieldErrors.alternatePhone ? 'has-error' : '' %>">
+                  <label for="addressAlternatePhone">
+                    Alternate Phone Number
+                  </label>
+                  <input type="tel" id="addressAlternatePhone" name="alternatePhone" placeholder="Optional 10-digit number"
+                    maxlength="10" value="<%= typeof formData !== 'undefined' && formData.alternatePhone ? formData.alternatePhone : '' %>">
+                  <div class="field-error-msg" id="alternatePhoneError"><%= typeof fieldErrors !== 'undefined' && fieldErrors.alternatePhone ? fieldErrors.alternatePhone : '' %></div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- ADDRESS DETAILS -->
+            <div class="address-form-section">
+
+              <div class="address-form-section-title">
+                <span>02</span>
+                <div>
+                  <h2>Address Details</h2>
+                  <p>Where should we deliver your fragrances?</p>
+                </div>
+              </div>
+
+              <div class="address-form-grid">
+
+                <div class="address-form-group address-full-width <%= typeof fieldErrors !== 'undefined' && fieldErrors.house ? 'has-error' : '' %>">
+                  <label for="addressHouse">
+                    House / Flat / Building Number <span>*</span>
+                  </label>
+                  <input type="text" id="addressHouse" name="house" placeholder="House number, apartment or building"
+                    value="<%= typeof formData !== 'undefined' && formData.house ? formData.house : '' %>">
+                  <div class="field-error-msg" id="houseError"><%= typeof fieldErrors !== 'undefined' && fieldErrors.house ? fieldErrors.house : '' %></div>
+                </div>
+
+                <div class="address-form-group address-full-width <%= typeof fieldErrors !== 'undefined' && fieldErrors.street ? 'has-error' : '' %>">
+                  <label for="addressStreet">
+                    Street Address <span>*</span>
+                  </label>
+                  <input type="text" id="addressStreet" name="street" placeholder="Street name or road"
+                    value="<%= typeof formData !== 'undefined' && formData.street ? formData.street : '' %>">
+                  <div class="field-error-msg" id="streetError"><%= typeof fieldErrors !== 'undefined' && fieldErrors.street ? fieldErrors.street : '' %></div>
+                </div>
+
+                <div class="address-form-group <%= typeof fieldErrors !== 'undefined' && fieldErrors.area ? 'has-error' : '' %>">
+                  <label for="addressArea">
+                    Area / Locality <span>*</span>
+                  </label>
+                  <input type="text" id="addressArea" name="area" placeholder="Enter locality"
+                    value="<%= typeof formData !== 'undefined' && formData.area ? formData.area : '' %>">
+                  <div class="field-error-msg" id="areaError"><%= typeof fieldErrors !== 'undefined' && fieldErrors.area ? fieldErrors.area : '' %></div>
+                </div>
+
+                <div class="address-form-group <%= typeof fieldErrors !== 'undefined' && fieldErrors.landmark ? 'has-error' : '' %>">
+                  <label for="addressLandmark">Landmark</label>
+                  <input type="text" id="addressLandmark" name="landmark" placeholder="Nearby landmark (optional)"
+                    value="<%= typeof formData !== 'undefined' && formData.landmark ? formData.landmark : '' %>">
+                  <div class="field-error-msg" id="landmarkError"><%= typeof fieldErrors !== 'undefined' && fieldErrors.landmark ? fieldErrors.landmark : '' %></div>
+                </div>
+
+                <div class="address-form-group <%= typeof fieldErrors !== 'undefined' && fieldErrors.city ? 'has-error' : '' %>">
+                  <label for="addressCity">
+                    City <span>*</span>
+                  </label>
+                  <input type="text" id="addressCity" name="city" placeholder="Enter city"
+                    value="<%= typeof formData !== 'undefined' && formData.city ? formData.city : '' %>">
+                  <div class="field-error-msg" id="cityError"><%= typeof fieldErrors !== 'undefined' && fieldErrors.city ? fieldErrors.city : '' %></div>
+                </div>
+
+                <div class="address-form-group <%= typeof fieldErrors !== 'undefined' && fieldErrors.state ? 'has-error' : '' %>">
+                  <label for="addressState">
+                    State <span>*</span>
+                  </label>
+                  <select id="addressState" name="state">
+                    <option value="">Select State</option>
+                    <% const states = ["Kerala", "Karnataka", "Tamil Nadu", "Maharashtra", "Delhi", "Telangana", "Andhra Pradesh", "Goa", "Gujarat", "Rajasthan", "Uttar Pradesh", "West Bengal", "Other"]; %>
+                    <% states.forEach(s => { %>
+                      <option value="<%= s %>" <%= typeof formData !== 'undefined' && formData.state === s ? 'selected' : '' %>><%= s %></option>
+                    <% }); %>
+                  </select>
+                  <div class="field-error-msg" id="stateError"><%= typeof fieldErrors !== 'undefined' && fieldErrors.state ? fieldErrors.state : '' %></div>
+                </div>
+
+                <div class="address-form-group <%= typeof fieldErrors !== 'undefined' && fieldErrors.pincode ? 'has-error' : '' %>">
+                  <label for="addressPincode">
+                    Pincode <span>*</span>
+                  </label>
+                  <input type="text" id="addressPincode" name="pincode" placeholder="6-digit pincode" maxlength="6"
+                    value="<%= typeof formData !== 'undefined' && formData.pincode ? formData.pincode : '' %>">
+                  <div class="field-error-msg" id="pincodeError"><%= typeof fieldErrors !== 'undefined' && fieldErrors.pincode ? fieldErrors.pincode : '' %></div>
+                </div>
+
+                <div class="address-form-group">
+                  <label for="addressCountry">Country</label>
+                  <input type="text" id="addressCountry" name="country" value="India" readonly>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- ADDRESS TYPE -->
+            <div class="address-form-section">
+
+              <div class="address-form-section-title">
+                <span>03</span>
+                <div>
+                  <h2>Address Preferences</h2>
+                  <p>Choose how you want to save this address.</p>
+                </div>
+              </div>
+
+              <div class="address-type-options">
+
+                <label class="address-type-option <%= typeof formData === 'undefined' || !formData.addressType || formData.addressType === 'HOME' ? 'active' : '' %>">
+                  <input type="radio" name="addressType" value="HOME" <%= typeof formData === 'undefined' || !formData.addressType || formData.addressType === 'HOME' ? 'checked' : '' %>>
+                  <span><i data-lucide="house" class="ic"></i></span>
+                  <strong>Home</strong>
+                </label>
+
+                <label class="address-type-option <%= typeof formData !== 'undefined' && formData.addressType === 'OFFICE' ? 'active' : '' %>">
+                  <input type="radio" name="addressType" value="OFFICE" <%= typeof formData !== 'undefined' && formData.addressType === 'OFFICE' ? 'checked' : '' %>>
+                  <span><i data-lucide="building-2" class="ic"></i></span>
+                  <strong>Office</strong>
+                </label>
+
+                <label class="address-type-option <%= typeof formData !== 'undefined' && formData.addressType === 'OTHER' ? 'active' : '' %>">
+                  <input type="radio" name="addressType" value="OTHER" <%= typeof formData !== 'undefined' && formData.addressType === 'OTHER' ? 'checked' : '' %>>
+                  <span><i data-lucide="map-pin" class="ic"></i></span>
+                  <strong>Other</strong>
+                </label>
+
+              </div>
+
+              <label class="address-default-checkbox">
+                <input type="checkbox" id="addressIsDefault" name="isDefault" value="true" <%= typeof formData !== 'undefined' && (formData.isDefault === true || formData.isDefault === 'true' || formData.isDefault === 'on') ? 'checked' : '' %>>
+                <span>
+                  <strong>Set as Default Address</strong>
+                  <small>Use this address automatically during checkout.</small>
+                </span>
+              </label>
+
+            </div>
+
+            <!-- FORM BUTTONS -->
+            <div class="address-form-actions">
+
+              <a href="/address-management" class="address-cancel-btn">
+                CANCEL
+              </a>
+
+              <button type="submit" class="address-save-btn">
+                UPDATE ADDRESS →
+              </button>
+
+            </div>
+
+          </form>
+
+        </section>
+
+
+        <!-- RIGHT SIDE: LIVE PREVIEW -->
+        <aside class="add-address-sidebar">
+
+          <div class="address-live-preview">
+
+            <div class="address-preview-header">
+              <span><i data-lucide="map-pin" class="ic"></i></span>
+              <h2>Address Preview</h2>
+            </div>
+
+            <p class="address-preview-description">
+              See how your address will appear during checkout.
+            </p>
+
+            <div class="address-preview-card">
+
+              <div class="address-preview-top">
+                <span id="previewAddressType">HOME</span>
+                <span id="previewDefaultBadge" hidden>DEFAULT</span>
+              </div>
+
+              <h3 id="previewFullName">Your Full Name</h3>
+
+              <p id="previewHouse">House / Building</p>
+              <p id="previewStreet">Street Address</p>
+              <p id="previewArea">Area / Locality</p>
+              <p id="previewCity">City, State - Pincode</p>
+              <p id="previewCountry">India</p>
+
+              <div class="address-preview-phone">
+                <i data-lucide="phone" class="ic ic-sm"></i> <span id="previewPhone">Phone Number</span>
+              </div>
+
+            </div>
+
+            <div class="address-preview-tip">
+              <strong>Delivery Tip</strong>
+              <p>
+                Providing accurate details helps our delivery partners
+                locate your address without delays.
+              </p>
+            </div>
+
+          </div>
+
+        </aside>
+
+      </div>
+
+    </main>
+
+    <%- include("partials/footer") %>
+
+      <script src="/user/js/main.js" defer></script>
+
+</body>
+
+</html>

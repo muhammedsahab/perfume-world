@@ -1,0 +1,107 @@
+<% const inr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN'); %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/admin/css/admin.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <%- include("partials/sidebar") %>
+    <main class="main-content">
+      <%- include("partials/topbar") %>
+      <div class="user-management-content">
+        <div class="pw-breadcrumb"><a href="/admin/orders">Orders</a> / <b>#<%= order.orderNumber %></b></div>
+        <section class="um-page-header"><div class="pw-header-row" style="width:100%"><div><h1>Order #<%= order.orderNumber %></h1><p>Placed <%= new Date(order.createdAt).toLocaleString('en-IN') %> · <%= order.paymentMethod === 'cod' ? 'Cash on Delivery' : order.paymentMethod.toUpperCase() %> · <%= order.paymentStatus === 'paid' ? 'Paid' : 'Payment pending' %></p></div><span class="pw-pill <%= order.status === 'delivered' ? 'pw-badge-ok' : (order.status === 'cancelled' || order.status === 'returned' ? 'pw-badge-out' : (order.status === 'return_requested' ? 'pw-badge-low' : '')) %>" style="font-size:14px"><%= statusLabels[order.status] || order.status.replace(/_/g, ' ') %></span></div></section>
+
+        <div class="pw-two-col" id="adminOrder" data-id="<%= order._id %>">
+          <div>
+            <div class="pw-card">
+              <h3>Items</h3>
+              <% order.items.forEach((i) => { %>
+                <div class="pw-toggle">
+                  <span class="um-user-cell"><% if (i.image) { %><img class="pw-thumb" src="<%= i.image %>" alt=""><% } %><span><a href="/admin/products/<%= i.product %>"><b><%= i.name %></b></a><br><small><%= i.size %>ml<%= i.sku ? ' · ' + i.sku : '' %> · Qty <%= i.quantity %> × <%= inr(i.unitPrice) %><% if (i.mrp > i.unitPrice) { %> <del><%= inr(i.mrp) %></del><% } %></small><% if (i.status === 'cancelled') { %><br><span class="pw-pill pw-badge-out">Cancelled<%= i.cancellationReason ? ': ' + i.cancellationReason : '' %></span><% } else if (i.status === 'returned') { %><br><span class="pw-pill pw-badge-out">Returned</span><% } %></span></span>
+                  <b><%= inr(i.lineTotal) %></b>
+                </div>
+              <% }); %>
+              <div class="pw-toggle"><span>Subtotal</span><span><%= inr(order.subtotal) %></span></div>
+              <% if (order.offerDiscount > 0) { %><div class="pw-toggle"><span>Offer Discount</span><span>−<%= inr(order.offerDiscount) %></span></div><% } %>
+              <% if (order.couponDiscount > 0) { %><div class="pw-toggle"><span>Coupon Discount<%= order.couponCode ? ' (' + order.couponCode + ')' : '' %></span><span>−<%= inr(order.couponDiscount) %></span></div><% } %>
+              <div class="pw-toggle"><span>Shipping (<%= order.deliveryOption %>)</span><span><%= order.shippingCharge ? inr(order.shippingCharge) : 'FREE' %></span></div>
+              <div class="pw-toggle"><b>Total</b><b><%= inr(order.total) %></b></div>
+            </div>
+            <div class="pw-card">
+              <h3>Timeline</h3>
+              <% order.statusHistory.forEach((h) => { %><p><b><%= statusLabels[h.status] || h.status.replace(/_/g, ' ') %></b> <span class="pw-meta"><%= new Date(h.at).toLocaleString('en-IN') %><%= h.note ? ' — ' + h.note : '' %></span></p><% }); %>
+            </div>
+          </div>
+          <div>
+            <div class="pw-card">
+              <h3>Customer</h3>
+              <% if (order.user) { %><p><a href="/admin/users/<%= order.user._id %>"><b><%= order.user.name %></b></a><br><span class="pw-meta"><%= order.user.email %><%= order.user.phone ? ' · ' + order.user.phone : '' %></span></p><% } else { %><p class="pw-meta">Deleted user</p><% } %>
+              <h3>Delivery address</h3>
+              <p class="pw-meta"><b style="color:#101828"><%= order.address.fullName %></b><br><%= order.address.house %>, <%= order.address.street %>, <%= order.address.area %><%= order.address.landmark ? ', ' + order.address.landmark : '' %><br><%= order.address.city %>, <%= order.address.state %> <%= order.address.pincode %><br><%= order.address.country || 'India' %> · <%= order.address.phone %></p>
+              <h3>Payment</h3>
+              <p class="pw-meta">Method: <b><%= order.paymentMethod === 'cod' ? 'Cash on Delivery (COD)' : order.paymentMethod.toUpperCase() %></b><br>Status: <span class="pw-pill <%= order.paymentStatus === 'paid' ? 'pw-badge-ok' : 'pw-badge-low' %>"><%= order.paymentStatus === 'paid' ? 'Paid' : 'Pending' %></span></p>
+              <% if (order.notes) { %>
+                <h3>Order notes</h3>
+                <p class="pw-meta"><%= order.notes %></p>
+              <% } %>
+            </div>
+            <% if (order.status === 'cancelled' || order.cancellationReason) { %>
+              <div class="pw-card">
+                <h3>Cancellation Details</h3>
+                <% if (order.cancelledAt) { %><p class="pw-meta">Cancelled at: <%= new Date(order.cancelledAt).toLocaleString('en-IN') %></p><% } %>
+                <p class="pw-meta">Reason: <%= order.cancellationReason || 'No reason provided.' %></p>
+              </div>
+            <% } %>
+            <% if (order.returnReason || order.status === 'return_requested' || order.status === 'returned') { %>
+              <div class="pw-card">
+                <h3>Return Details</h3>
+                <p class="pw-meta">Status: <b><%= statusLabels[order.status] || order.status.replace(/_/g, ' ') %></b></p>
+                <% if (order.returnRequestedAt) { %><p class="pw-meta">Requested at: <%= new Date(order.returnRequestedAt).toLocaleString('en-IN') %></p><% } %>
+                <% if (order.returnReason) { %><p class="pw-meta">Reason: “<%= order.returnReason %>”</p><% } %>
+              </div>
+            <% } %>
+            <div class="pw-card">
+              <h3>Update status</h3>
+              <% if (nextStatuses.length === 0) { %>
+                <p class="pw-meta">This order is <b><%= statusLabels[order.status] || order.status.replace(/_/g, ' ') %></b>; no further changes are possible.</p>
+              <% } else { %>
+                <div class="pw-field"><label for="newStatus">New status</label>
+                  <select id="newStatus"><% nextStatuses.forEach((s) => { %><option value="<%= s %>"><%= s === 'delivered' && order.status === 'return_requested' ? 'Delivered (Reject Return)' : (s === 'returned' ? 'Returned (Approve Return)' : (statusLabels[s] || s.replace(/_/g, ' '))) %></option><% }); %></select></div>
+                <div class="pw-field"><label for="statusNote">Note (optional)</label><input type="text" id="statusNote" maxlength="200"></div>
+                <div class="pw-field-error" id="statusError"></div>
+                <button type="button" class="pw-btn" id="updateStatus">Update status</button>
+                <p class="pw-meta" style="margin-top:8px">Cancelling or approving a return puts the active items back into stock.</p>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <!-- Designed confirmation modal (replaces window.confirm) -->
+  <div class="um-modal-overlay" id="orderConfirmModal">
+    <div class="um-modal">
+      <button class="um-modal-close" type="button" id="orderConfirmClose" aria-label="Close"><i data-lucide="x"></i></button>
+      <div class="pw-modal-icon">!</div>
+      <h2 id="orderConfirmTitle">Confirm</h2>
+      <p class="pw-meta" id="orderConfirmText"></p>
+      <div class="um-modal-actions">
+        <button type="button" class="modal-cancel" id="orderConfirmCancel">Keep order</button>
+        <button type="button" class="modal-primary" id="orderConfirmOk">Yes, continue</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="pw-toast-stack" id="toastStack" aria-live="polite"></div>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <script src="/admin/js/admin.js" defer></script>
+  <script src="/admin/js/admin-common.js" defer></script>
+  <script src="/admin/js/orders.js" defer></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</body>
+</html>

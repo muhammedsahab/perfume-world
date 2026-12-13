@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify New Email | Perfume World</title>
+  <link rel="stylesheet" href="/user/css/style.css">
+  <link rel="stylesheet" href="/user/css/feedback.css">
+</head>
+
+<body>
+
+  <%- include("partials/navbar", { activePage: "account" }) %>
+
+  <main class="change-password-page">
+
+    <div class="change-password-breadcrumb">
+      <a href="/">Home</a> ›
+      <a href="/dashboard">My Account</a> ›
+      <a href="/change-email">Change Email</a> › Verify
+    </div>
+
+    <header class="change-password-heading">
+      <h1>Verify Your New Email</h1>
+      <p>We sent a 6-digit code to <strong><%= email %></strong>. Enter it below to confirm the change.</p>
+    </header>
+
+    <div style="max-width:560px;margin:0 auto;">
+      <div class="reset-otp-card" style="margin:0 auto;">
+
+        <% if (typeof flash !== "undefined" && flash) { %>
+          <div class="auth-notice auth-notice-<%= flash.type %>" role="status"><span><%= flash.message %></span></div>
+        <% } %>
+
+        <% if (typeof error !== "undefined" && error) { %>
+          <div class="auth-server-error" role="alert"><span><%= error %></span></div>
+        <% } %>
+
+        <form
+          id="ceOtpForm"
+          action="/change-email-otp"
+          method="POST"
+          data-expiry="<%= typeof remainingSeconds !== 'undefined' ? Math.max(0, Number(remainingSeconds) || 0) : 0 %>"
+          data-cooldown="<%= typeof remainingCooldown !== 'undefined' ? Math.max(0, Number(remainingCooldown) || 0) : 0 %>">
+
+          <!-- The six boxes are combined into this single field by /user/js/profile.js -->
+          <input type="hidden" name="otp" value="">
+
+          <div class="reset-otp-inputs">
+            <% for (let i = 0; i < 6; i++) { %>
+              <input
+                type="text"
+                data-otp-digit
+                maxlength="1"
+                inputmode="numeric"
+                pattern="[0-9]"
+                autocomplete="<%= i === 0 ? 'one-time-code' : 'off' %>"
+                aria-label="OTP digit <%= i + 1 %>"
+                required>
+            <% } %>
+          </div>
+
+          <p class="reset-otp-timer">Code expires in <strong id="ceOtpTimer">--:--</strong></p>
+
+          <button type="submit" class="reset-otp-submit">Verify &amp; Update Email</button>
+
+          <button type="button" id="ceResendBtn" disabled>
+            Resend code<span id="ceResendCooldown"></span>
+          </button>
+        </form>
+
+        <p class="reset-otp-footer">
+          Wrong address? <a href="/change-email">Start again</a>
+        </p>
+
+      </div>
+    </div>
+
+  </main>
+
+  <%- include("partials/footer") %>
+
+  <script src="/user/js/main.js" defer></script>
+  <script src="/user/js/notify.js" defer></script>
+  <script src="/user/js/profile.js" defer></script>
+
+</body>
+</html>

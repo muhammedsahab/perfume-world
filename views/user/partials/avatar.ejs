@@ -1,0 +1,12 @@
+<%# Profile picture, or a coloured initial for users who have not uploaded one.
+    Locals: user (required), imgId (optional id for the <img>) %>
+<% const _img = typeof imgId !== 'undefined' && imgId ? ` id="${imgId}"` : ''; %>
+<% const _name = (user && user.name ? user.name : 'U').trim(); %>
+<% const _initial = (_name.charAt(0) || 'U').toUpperCase(); %>
+<% if (user && user.profileImage) { %>
+  <img<%- _img %> class="pw-avatar-img" src="<%= user.profileImage %>" alt="<%= _name %>">
+  <span class="pw-avatar-initial" hidden><%= _initial %></span>
+<% } else { %>
+  <img<%- _img %> class="pw-avatar-img" src="" alt="<%= _name %>" hidden>
+  <span class="pw-avatar-initial"><%= _initial %></span>
+<% } %>

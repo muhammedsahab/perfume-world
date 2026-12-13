@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/user/css/style.css">
+  <link rel="stylesheet" href="/user/css/feedback.css">
+  <link rel="stylesheet" href="/user/css/orders.css">
+</head>
+<body>
+  <%- include("partials/navbar", { activePage: "" }) %>
+
+  <main class="pw-orders-page">
+    <div class="pw-success-banner">
+      <div aria-hidden="true" style="width:64px;height:64px;margin:0 auto 12px;border-radius:50%;background:#166534;color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;">
+        <i data-lucide="check" class="ic ic-xl"></i>
+      </div>
+      <h1>Thank You! Your Order Is Confirmed</h1>
+      <p>
+        Order <strong>#<%= order.orderNumber %></strong> has been placed successfully on
+        <strong>
+          <%= new Date(order.createdAt).toLocaleString('en-IN', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          }) %>
+        </strong>.
+      </p>
+      <p style="margin-top:8px;">
+        Payment Method: <strong>Cash on Delivery</strong> ·
+        Payment Status: <strong><%= order.paymentStatus === 'paid' ? 'Paid' : 'Pending (Pay on Delivery)' %></strong>
+      </p>
+    </div>
+
+    <div class="pw-order-card">
+      <div class="pw-order-head">
+        <div>
+          <strong>Order Summary — #<%= order.orderNumber %></strong>
+          <small>
+            <%= order.items.reduce((n, i) => n + i.quantity, 0) %> item(s) ·
+            Delivery: <%= order.deliveryOption === 'express' ? 'Express Delivery' : 'Standard Shipping' %>
+          </small>
+        </div>
+        <span class="pw-status <%= order.status %>">
+          <%= order.status.replace(/_/g, ' ') %>
+        </span>
+      </div>
+
+      <% order.items.forEach((i) => { %>
+        <div class="pw-line">
+          <% if (i.image) { %>
+            <img src="<%= i.image %>" alt="<%= i.name %>">
+          <% } %>
+          <div>
+            <strong><%= i.name %></strong>
+            <small>
+              <%= i.brand ? i.brand + ' · ' : '' %><%= i.size %>ml · Qty <%= i.quantity %> × ₹<%= i.unitPrice.toLocaleString('en-IN') %>
+            </small>
+          </div>
+          <strong>₹<%= i.lineTotal.toLocaleString('en-IN') %></strong>
+        </div>
+      <% }); %>
+
+      <div style="margin-top:10px">
+        <div class="pw-sum-row">
+          <span>Subtotal</span>
+          <span>₹<%= order.subtotal.toLocaleString('en-IN') %></span>
+        </div>
+
+        <% if (order.offerDiscount > 0) { %>
+          <div class="pw-sum-row">
+            <span>Offer Discount</span>
+            <span>−₹<%= order.offerDiscount.toLocaleString('en-IN') %></span>
+          </div>
+        <% } %>
+
+        <% if (order.couponDiscount > 0) { %>
+          <div class="pw-sum-row">
+            <span>Coupon Discount<%= order.couponCode ? ' (' + order.couponCode + ')' : '' %></span>
+            <span>−₹<%= order.couponDiscount.toLocaleString('en-IN') %></span>
+          </div>
+        <% } %>
+
+        <div class="pw-sum-row">
+          <span>Shipping (<%= order.deliveryOption %>)</span>
+          <span><%= order.shippingCharge ? '₹' + order.shippingCharge.toLocaleString('en-IN') : 'FREE' %></span>
+        </div>
+
+        <div class="pw-sum-row total">
+          <span>Total Payable</span>
+          <span>₹<%= order.total.toLocaleString('en-IN') %></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="pw-order-card">
+      <h3>Delivery Address</h3>
+      <p>
+        <strong><%= order.address.fullName %></strong><br>
+        <%= order.address.house %>, <%= order.address.street %><br>
+        <%= order.address.area %>, <%= order.address.city %>,
+        <%= order.address.state %> <%= order.address.pincode %><br>
+        <%= order.address.country %> · <%= order.address.phone %>
+      </p>
+    </div>
+
+    <div class="pw-order-foot">
+      <a class="pw-order-btn" href="/orders/<%= order._id %>">
+        <i data-lucide="eye" class="ic ic-sm"></i> VIEW ORDER DETAILS
+      </a>
+
+      <a class="pw-order-btn secondary" href="/orders/<%= order._id %>/invoice">
+        <i data-lucide="download" class="ic ic-sm"></i> DOWNLOAD INVOICE
+      </a>
+
+      <a class="pw-order-btn secondary" href="/shop">
+        <i data-lucide="shopping-bag" class="ic ic-sm"></i> CONTINUE SHOPPING
+      </a>
+    </div>
+  </main>
+
+  <%- include("partials/footer") %>
+  <script src="/user/js/main.js" defer></script>
+</body>
+</html>

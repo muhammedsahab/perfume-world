@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/admin/css/admin.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <%- include("partials/sidebar") %>
+    <main class="main-content">
+      <%- include("partials/topbar") %>
+      <div class="user-management-content">
+
+        <section class="um-page-header">
+          <div>
+            <h1>Coupon Management</h1>
+            <p>Coupons appear on product pages and in the cart only while they are active and within their dates.</p>
+            <div class="pw-header-actions"><button type="button" class="pw-btn" id="addCouponButton">+ Add Coupon</button></div>
+          </div>
+        </section>
+
+        <form method="GET" action="/admin/coupons" class="um-filter-panel">
+          <div class="um-filter-field um-search-field">
+            <label for="couponSearch">SEARCH</label>
+            <div class="um-input-wrap">
+              <span><i data-lucide="search"></i></span>
+              <input type="text" id="couponSearch" name="q" maxlength="30" value="<%= filters.q %>" placeholder="Search coupon code...">
+            </div>
+          </div>
+          <div class="um-filter-buttons">
+            <button type="submit">Search</button>
+            <% if (filters.q) { %><a href="<%= clearUrl %>" class="pw-clear-link">Clear</a><% } %>
+          </div>
+        </form>
+
+        <section class="um-table-card">
+          <div class="um-table-scroll">
+            <table class="um-users-table">
+              <thead>
+                <tr><th>CODE</th><th>DISCOUNT</th><th>MIN. PURCHASE</th><th>VALID</th><th>STATUS</th><th>ACTIONS</th></tr>
+              </thead>
+              <tbody>
+                <% coupons.forEach((c) => { %>
+                  <% const live = c.isActive && new Date(c.startsAt) <= now && new Date(c.expiresAt) > now; %>
+                  <tr data-id="<%= c._id %>" data-code="<%= c.code %>"
+                      data-description="<%= c.description %>" data-type="<%= c.discountType %>"
+                      data-value="<%= c.discountValue %>" data-min="<%= c.minPurchase %>" data-max="<%= c.maxDiscount %>"
+                      data-starts="<%= new Date(c.startsAt).toISOString().slice(0,16) %>"
+                      data-expires="<%= new Date(c.expiresAt).toISOString().slice(0,16) %>"
+                      data-active="<%= c.isActive %>">
+                    <td><strong><%= c.code %></strong><br><small><%= c.description %></small></td>
+                    <td><%= c.discountType === 'percent' ? c.discountValue + '%' : '₹' + c.discountValue %><% if (c.discountType === 'percent' && c.maxDiscount) { %> (max ₹<%= c.maxDiscount %>)<% } %></td>
+                    <td>₹<%= c.minPurchase.toLocaleString('en-IN') %></td>
+                    <td><%= new Date(c.startsAt).toLocaleDateString('en-IN') %> – <%= new Date(c.expiresAt).toLocaleDateString('en-IN') %></td>
+                    <td><span class="um-status <%= live ? 'pw-status-listed' : 'pw-status-unlisted' %>">● <%= live ? 'Live' : (c.isActive ? 'Not in date range' : 'Inactive') %></span></td>
+                    <td class="um-row-actions">
+                      <button type="button" class="edit-coupon" title="Edit coupon" aria-label="Edit coupon"><i data-lucide="pencil"></i></button>
+                      <button type="button" class="toggle-coupon" title="Activate / deactivate"><%= c.isActive ? '⊘' : '✓' %></button>
+                      <button type="button" class="delete-coupon" title="Delete coupon" aria-label="Delete coupon"><i data-lucide="trash-2"></i></button>
+                    </td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+            <% if (coupons.length === 0) { %>
+              <div class="pw-empty"><%= filters.q ? 'No coupons match your search.' : 'No coupons yet.' %></div>
+            <% } %>
+          </div>
+          <div class="um-pagination">
+            <div class="um-pagination-info">Showing <strong><%= pagination.start %>-<%= pagination.end %></strong> of <strong><%= pagination.total %></strong> coupons • Page <strong><%= pagination.page %></strong> of <strong><%= pagination.totalPages %></strong></div>
+            <div class="um-pagination-buttons">
+              <a class="pw-page <%= pagination.hasPrev ? '' : 'disabled' %>" href="<%= pagination.hasPrev ? pagination.prevUrl : '#' %>"><i data-lucide="chevron-left"></i> Previous</a>
+              <a class="pw-page <%= pagination.hasNext ? '' : 'disabled' %>" href="<%= pagination.hasNext ? pagination.nextUrl : '#' %>">Next <i data-lucide="chevron-right"></i></a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="um-modal-overlay" id="couponModal">
+    <div class="um-modal pw-modal-wide">
+      <button class="um-modal-close" type="button" data-close-modal aria-label="Close"><i data-lucide="x"></i></button>
+      <h2 id="couponModalTitle">Add Coupon</h2>
+      <form id="couponForm" novalidate>
+        <input type="hidden" id="couponId">
+        <div class="pw-form-error" id="couponFormError" hidden></div>
+        <div class="pw-grid-2">
+          <div class="pw-field"><label for="couponCode">Code</label><input type="text" id="couponCode" maxlength="20"></div>
+          <div class="pw-field"><label for="couponType">Type</label>
+            <select id="couponType"><option value="percent">Percentage (%)</option><option value="flat">Flat amount (₹)</option></select></div>
+        </div>
+        <div class="pw-field"><label for="couponDescription">Description</label><input type="text" id="couponDescription" maxlength="200"></div>
+        <div class="pw-grid-3">
+          <div class="pw-field"><label for="couponValue">Discount value</label><input type="number" id="couponValue" min="1" step="1"></div>
+          <div class="pw-field"><label for="couponMin">Min. purchase (₹)</label><input type="number" id="couponMin" min="0" step="1" value="0"></div>
+          <div class="pw-field"><label for="couponMax">Max. discount (₹, 0 = none)</label><input type="number" id="couponMax" min="0" step="1" value="0"></div>
+        </div>
+        <div class="pw-grid-2">
+          <div class="pw-field"><label for="couponStarts">Starts</label><input type="datetime-local" id="couponStarts"></div>
+          <div class="pw-field"><label for="couponExpires">Expires</label><input type="datetime-local" id="couponExpires"></div>
+        </div>
+        <label class="pw-check"><input type="checkbox" id="couponActive" checked> Active</label>
+        <div class="um-modal-actions">
+          <button type="button" class="modal-cancel" data-close-modal>Cancel</button>
+          <button type="submit" class="modal-primary" id="couponSubmit">Save coupon</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="um-modal-overlay" id="couponDeleteModal">
+    <div class="um-modal">
+      <button class="um-modal-close" type="button" data-close-modal aria-label="Close"><i data-lucide="x"></i></button>
+      <h2>Delete coupon?</h2>
+      <p id="couponDeleteText"></p>
+      <div class="um-modal-actions">
+        <button type="button" class="modal-cancel" data-close-modal>Keep coupon</button>
+        <button type="button" class="modal-primary" id="confirmCouponDelete">Delete coupon</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="pw-toast-stack" id="toastStack" aria-live="polite"></div>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <script src="/admin/js/admin.js" defer></script>
+  <script src="/admin/js/admin-common.js" defer></script>
+  <script src="/admin/js/coupons.js" defer></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</body>
+</html>

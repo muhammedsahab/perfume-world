@@ -1,0 +1,476 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Collections | Perfume World</title>
+  <link rel="stylesheet" href="/user/css/style.css">
+</head>
+
+<body>
+
+  <%- include("partials/navbar", { activePage: "collections" }) %>
+
+  <!-- COLLECTION HERO -->
+  <section class="collection-hero">
+    <div class="collection-hero-overlay"></div>
+
+    <div class="collection-hero-content">
+      <span>DISCOVER YOUR SCENT</span>
+      <h1>Our Signature Collections</h1>
+      <p>
+        Discover a world of exceptional fragrances, carefully selected
+        to express your personality, elegance and style.
+      </p>
+      <a href="#collection-categories" class="collection-hero-btn">
+        EXPLORE COLLECTIONS
+      </a>
+    </div>
+  </section>
+
+
+  <!-- COLLECTION CATEGORY NAVIGATION -->
+  <div class="collection-filter-bar">
+    <div class="collection-filter-links">
+      <a href="#collection-categories">MEN</a>
+      <a href="#collection-categories">WOMEN</a>
+      <a href="#collection-categories">UNISEX</a>
+      <a href="#collection-categories">ARABIC OUD</a>
+      <a href="#collection-categories">GIFT SETS</a>
+    </div>
+
+    <div class="collection-sort">
+      <label for="collectionSort">Sort By</label>
+      <select id="collectionSort">
+        <option value="featured">Featured Products</option>
+        <option value="newest">Newest Arrivals</option>
+        <option value="price-low">Price: Low to High</option>
+        <option value="price-high">Price: High to Low</option>
+      </select>
+    </div>
+  </div>
+
+
+  <!-- COLLECTION CATEGORIES -->
+  <section class="collection-categories" id="collection-categories">
+
+    <div class="collection-category-grid">
+
+      <a href="/shop?category=men" class="collection-category-card">
+        <div class="collection-category-image">
+          <img
+            src="https://images.unsplash.com/photo-1594035910387-fea47794261f?w=600"
+            alt="Men's Collection"
+          >
+        </div>
+        <h3>Men's Collection</h3>
+        <p>Bold, refined and sophisticated fragrances.</p>
+        <span>EXPLORE →</span>
+      </a>
+
+      <a href="/shop?category=women" class="collection-category-card">
+        <div class="collection-category-image">
+          <img
+            src="https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=600"
+            alt="Women's Essence"
+          >
+        </div>
+        <h3>Women's Essence</h3>
+        <p>Elegant scents that leave a lasting impression.</p>
+        <span>EXPLORE →</span>
+      </a>
+
+      <a href="/shop?category=arabic-oud" class="collection-category-card">
+        <div class="collection-category-image">
+          <img
+            src="https://images.unsplash.com/photo-1615634260167-c8cdede054de?w=600"
+            alt="Arabian Oud"
+          >
+        </div>
+        <h3>Arabian Oud</h3>
+        <p>Rich oriental notes and timeless luxury.</p>
+        <span>EXPLORE →</span>
+      </a>
+
+      <a href="/shop?category=gift-sets" class="collection-category-card">
+        <div class="collection-category-image">
+          <img
+            src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600"
+            alt="Exclusive Gift Sets"
+          >
+        </div>
+        <h3>Exclusive Gift Sets</h3>
+        <p>Thoughtful fragrances for special moments.</p>
+        <span>EXPLORE →</span>
+      </a>
+
+    </div>
+
+  </section>
+
+
+  <!-- LUXURY SIGNATURE BANNER -->
+  <section class="signature-banner">
+
+    <div class="signature-banner-content">
+      <span>LIMITED EDITION</span>
+      <h2>Luxury Signature<br>Collection</h2>
+
+      <p>
+        An extraordinary collection of fine fragrances,
+        crafted for those who appreciate timeless elegance
+        and distinctive scents.
+      </p>
+
+      <a href="/shop" class="signature-btn">DISCOVER NOW</a>
+    </div>
+
+  </section>
+
+
+  <!-- TRENDING PERFUMES -->
+  <section class="trending-collection-section" id="trending-products">
+
+    <div class="collection-section-heading">
+      <div>
+        <span class="collection-section-label">CURATED FOR YOU</span>
+        <h2>Trending Perfumes</h2>
+        <p>Explore our most loved fragrances and signature scents.</p>
+      </div>
+
+      
+<div class="collection-view-dropdown">
+
+  <button type="button" id="collectionViewButton">
+    VIEW ALL PRODUCTS ↓
+  </button>
+
+  <div class="collection-dropdown-menu" id="collectionDropdown">
+
+    <a href="#trending-products">Trending Perfumes</a>
+
+    <a href="/shop?sort=newest">New Arrivals</a>
+
+    <a href="/shop?sort=rating">Best Sellers</a>
+
+    <a href="/shop">View All Products</a>
+
+  </div>
+
+</div>
+
+    </div>
+
+    <div class="trending-products-grid">
+
+      <a href="/product-details" class="trending-product-card">
+        <div class="trending-product-image">
+          <img src="https://images.unsplash.com/photo-1594035910387-fea47794261f?w=600" alt="Aqua Mediterraneo">
+          <button
+  type="button"
+  class="collection-heart"
+  data-id="collection-1"
+  data-name="Aqua Mediterraneo"
+  data-brand="Acqua Di Parma"
+  data-price="14500"
+  data-image="https://images.unsplash.com/photo-1594035910387-fea47794261f?w=600"
+  aria-label="Add to wishlist"
+>
+  <i data-lucide="heart" class="ic"></i>
+</button>
+        </div>
+        <span>ACQUA DI PARMA</span>
+        <h3>Aqua Mediterraneo</h3>
+        <p>₹14,500</p>
+      </a>
+
+      <a href="/product-details" class="trending-product-card">
+        <div class="trending-product-image">
+          <img src="https://images.unsplash.com/photo-1615634260167-c8cdede054de?w=600" alt="Velvet Oud">
+          <button
+  type="button"
+  class="collection-heart"
+  data-id="collection-1"
+  data-name="Aqua Mediterraneo"
+  data-brand="Acqua Di Parma"
+  data-price="14500"
+  data-image="https://images.unsplash.com/photo-1594035910387-fea47794261f?w=600"
+  aria-label="Add to wishlist"
+>
+  <i data-lucide="heart" class="ic"></i>
+</button>
+        </div>
+        <span>TOM FORD</span>
+        <h3>Velvet Oud</h3>
+        <p>₹18,900</p>
+      </a>
+
+      <a href="/product-details" class="trending-product-card">
+        <div class="trending-product-image">
+          <img src="https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=600" alt="Santal Spice">
+          <button
+  type="button"
+  class="collection-heart"
+  data-id="collection-1"
+  data-name="Aqua Mediterraneo"
+  data-brand="Acqua Di Parma"
+  data-price="14500"
+  data-image="https://images.unsplash.com/photo-1594035910387-fea47794261f?w=600"
+  aria-label="Add to wishlist"
+>
+  <i data-lucide="heart" class="ic"></i>
+</button>
+        </div>
+        <span>LE LABO</span>
+        <h3>Santal Spice</h3>
+        <p>₹20,000</p>
+      </a>
+
+      <a href="/product-details" class="trending-product-card">
+        <div class="trending-product-image">
+          <img src="https://images.unsplash.com/photo-1590736969955-71cc94901144?w=600" alt="Midnight Rose">
+          <button
+  type="button"
+  class="collection-heart"
+  data-id="collection-1"
+  data-name="Aqua Mediterraneo"
+  data-brand="Acqua Di Parma"
+  data-price="14500"
+  data-image="https://images.unsplash.com/photo-1594035910387-fea47794261f?w=600"
+  aria-label="Add to wishlist"
+>
+  <i data-lucide="heart" class="ic"></i>
+</button>
+        </div>
+        <span>CHANEL</span>
+        <h3>Midnight Rose</h3>
+        <p>₹12,500</p>
+      </a>
+
+      <a href="/product-details" class="trending-product-card">
+        <div class="trending-product-image">
+          <img src="https://images.unsplash.com/photo-1595425970377-c9703cf48b6d?w=600" alt="Midnight Noir">
+          <button
+  type="button"
+  class="collection-heart"
+  data-id="collection-1"
+  data-name="Aqua Mediterraneo"
+  data-brand="Acqua Di Parma"
+  data-price="14500"
+  data-image="https://images.unsplash.com/photo-1594035910387-fea47794261f?w=600"
+  aria-label="Add to wishlist"
+>
+  <i data-lucide="heart" class="ic"></i>
+</button>
+        </div>
+        <span>DIOR</span>
+        <h3>Midnight Noir</h3>
+        <p>₹15,000</p>
+      </a>
+
+      <a href="/product-details" class="trending-product-card">
+        <div class="trending-product-image">
+          <img src="https://images.unsplash.com/photo-1541643600914-78b084683601?w=600" alt="Ocean Breeze">
+          <button
+  type="button"
+  class="collection-heart"
+  data-id="collection-1"
+  data-name="Aqua Mediterraneo"
+  data-brand="Acqua Di Parma"
+  data-price="14500"
+  data-image="https://images.unsplash.com/photo-1594035910387-fea47794261f?w=600"
+  aria-label="Add to wishlist"
+>
+  <i data-lucide="heart" class="ic"></i>
+</button>
+        </div>
+        <span>ARMANI</span>
+        <h3>Ocean Breeze</h3>
+        <p>₹9,500</p>
+      </a>
+
+      <a href="/product-details" class="trending-product-card">
+        <div class="trending-product-image">
+          <img src="https://images.unsplash.com/photo-1594035910387-fea47794261f?w=600" alt="Santal 33">
+          <button
+  type="button"
+  class="collection-heart"
+  data-id="collection-1"
+  data-name="Aqua Mediterraneo"
+  data-brand="Acqua Di Parma"
+  data-price="14500"
+  data-image="https://images.unsplash.com/photo-1594035910387-fea47794261f?w=600"
+  aria-label="Add to wishlist"
+>
+  <i data-lucide="heart" class="ic"></i>
+</button>
+        </div>
+        <span>LE LABO</span>
+        <h3>Santal 33</h3>
+        <p>₹21,500</p>
+      </a>
+
+      <a href="/product-details" class="trending-product-card">
+        <div class="trending-product-image">
+          <img src="https://images.unsplash.com/photo-1615634260167-c8cdede054de?w=600" alt="Golden Aura">
+          <button
+  type="button"
+  class="collection-heart"
+  data-id="collection-1"
+  data-name="Aqua Mediterraneo"
+  data-brand="Acqua Di Parma"
+  data-price="14500"
+  data-image="https://images.unsplash.com/photo-1594035910387-fea47794261f?w=600"
+  aria-label="Add to wishlist"
+>
+  <i data-lucide="heart" class="ic"></i>
+</button>
+        </div>
+        <span>VERSACE</span>
+        <h3>Golden Aura</h3>
+        <p>₹8,900</p>
+      </a>
+
+      <a href="/product-details" class="trending-product-card">
+        <div class="trending-product-image">
+          <img src="https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=600" alt="Lavender Fields">
+          <button
+  type="button"
+  class="collection-heart"
+  data-id="collection-1"
+  data-name="Aqua Mediterraneo"
+  data-brand="Acqua Di Parma"
+  data-price="14500"
+  data-image="https://images.unsplash.com/photo-1594035910387-fea47794261f?w=600"
+  aria-label="Add to wishlist"
+>
+  <i data-lucide="heart" class="ic"></i>
+</button>
+        </div>
+        <span>GUCCI</span>
+        <h3>Lavender Fields</h3>
+        <p>₹10,000</p>
+      </a>
+
+      <a href="/product-details" class="trending-product-card">
+        <div class="trending-product-image">
+          <img src="https://images.unsplash.com/photo-1590736969955-71cc94901144?w=600" alt="Citrus Punch">
+          <button
+  type="button"
+  class="collection-heart"
+  data-id="collection-1"
+  data-name="Aqua Mediterraneo"
+  data-brand="Acqua Di Parma"
+  data-price="14500"
+  data-image="https://images.unsplash.com/photo-1594035910387-fea47794261f?w=600"
+  aria-label="Add to wishlist"
+>
+  <i data-lucide="heart" class="ic"></i>
+</button>
+        </div>
+        <span>HERMES</span>
+        <h3>Citrus Punch</h3>
+        <p>₹11,000</p>
+      </a>
+
+      <a href="/product-details" class="trending-product-card">
+        <div class="trending-product-image">
+          <img src="https://images.unsplash.com/photo-1595425970377-c9703cf48b6d?w=600" alt="Amber Wood">
+          <button
+  type="button"
+  class="collection-heart"
+  data-id="collection-1"
+  data-name="Aqua Mediterraneo"
+  data-brand="Acqua Di Parma"
+  data-price="14500"
+  data-image="https://images.unsplash.com/photo-1594035910387-fea47794261f?w=600"
+  aria-label="Add to wishlist"
+>
+  <i data-lucide="heart" class="ic"></i>
+</button>
+        </div>
+        <span>CREED</span>
+        <h3>Amber Wood</h3>
+        <p>₹25,000</p>
+      </a>
+
+      <a href="/product-details" class="trending-product-card">
+        <div class="trending-product-image">
+          <img src="https://images.unsplash.com/photo-1541643600914-78b084683601?w=600" alt="Silk Path">
+          <button
+  type="button"
+  class="collection-heart"
+  data-id="collection-1"
+  data-name="Aqua Mediterraneo"
+  data-brand="Acqua Di Parma"
+  data-price="14500"
+  data-image="https://images.unsplash.com/photo-1594035910387-fea47794261f?w=600"
+  aria-label="Add to wishlist"
+>
+  <i data-lucide="heart" class="ic"></i>
+</button>
+        </div>
+        <span>BYREDO</span>
+        <h3>Silk Path</h3>
+        <p>₹16,000</p>
+      </a>
+
+    </div>
+
+  </section>
+
+
+  <!-- AUTHORIZED BRANDS -->
+  <section class="authorized-brands">
+
+    <span>OUR AUTHORIZED RETAILER BRANDS</span>
+
+    <div class="authorized-brand-list">
+      <span>DIOR</span>
+      <span>CHANEL</span>
+      <span>TOM FORD</span>
+      <span>GUCCI</span>
+      <span>CREED</span>
+      <span>HERMÈS</span>
+    </div>
+
+  </section>
+
+
+  <!-- SUMMER SCENT CELEBRATION -->
+  <section class="summer-celebration">
+
+    <div class="summer-celebration-content">
+      <span>LIMITED TIME COLLECTION</span>
+      <h2>Summer Scent<br>Celebration</h2>
+      <p>
+        Buy your favourite fragrances and get the best offers.
+      </p>
+      <a href="/shop" class="summer-celebration-btn">CLAIM OFFER</a>
+    </div>
+
+    <div class="summer-countdown">
+      <div>
+        <strong>02</strong>
+        <span>DAYS</span>
+      </div>
+      <div>
+        <strong>14</strong>
+        <span>HOURS</span>
+      </div>
+      <div>
+        <strong>45</strong>
+        <span>MINUTES</span>
+      </div>
+    </div>
+
+  </section>
+
+
+  <%- include("partials/footer") %>
+
+  <script src="/user/js/main.js" defer></script>
+
+</body>
+</html>

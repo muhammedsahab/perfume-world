@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Delete Account | Perfume World</title>
+  <link rel="stylesheet" href="/user/css/style.css">
+</head>
+<body class="delete-profile-body">
+
+  <main class="delete-profile-page">
+    <a href="/dashboard" class="delete-back-link">← Back to Dashboard</a>
+
+    <section class="delete-profile-card">
+
+      <div class="delete-icon">
+        <span>!</span>
+      </div>
+
+      <p class="delete-eyebrow">ACCOUNT SETTINGS</p>
+
+      <h1>Delete Your Account?</h1>
+
+      <p class="delete-description">
+        We're sorry to see you go. Are you sure you want to delete your
+        Perfume World account?
+      </p>
+
+      <div class="delete-warning">
+        <h3>Before you go, please note:</h3>
+        <ul>
+          <li>Your profile information will be permanently deleted.</li>
+          <li>Your wishlist and saved preferences will be lost.</li>
+          <li>You may lose access to your order history.</li>
+          <li>This action cannot be undone.</li>
+        </ul>
+      </div>
+
+      <label class="delete-checkbox">
+        <input type="checkbox" id="deleteConfirm">
+        <span>I understand that deleting my account is permanent.</span>
+      </label>
+
+      <div class="delete-actions">
+        <a href="/dashboard" class="delete-cancel-btn">Keep My Account</a>
+        <button type="button" id="deleteAccountBtn" disabled>
+          Delete My Account
+        </button>
+      </div>
+
+      <p class="delete-help">
+        Need help? Contact our support team.
+      </p>
+
+      <p class="delete-brand">PERFUME WORLD</p>
+
+    </section>
+  </main>
+
+  <script src="/user/js/main.js" defer></script>
+  <!-- Lucide icons (same library/version as the admin side) -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>
+    window.refreshIcons = function () { try { if (window.lucide) window.lucide.createIcons(); } catch (e) {} };
+  </script>
+</body>
+</html>

@@ -1,0 +1,515 @@
+
+/* My Orders / Order details / success – Perfume World palette */
+
+.pw-orders-page {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 40px 20px 80px;
+}
+
+.pw-orders-page h1 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  font-size: 34px;
+  margin: 6px 0 4px;
+}
+
+.pw-orders-sub {
+  color: #666;
+  margin-bottom: 24px;
+}
+
+/* Search */
+.pw-order-search {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.pw-order-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font: inherit;
+  outline: none;
+}
+
+.pw-order-search input:focus {
+  border-color: #111;
+}
+
+/* Filters */
+.pw-orders-filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.pw-orders-filters a {
+  padding: 8px 16px;
+  border: 1px solid #ddd;
+  border-radius: 999px;
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-decoration: none;
+  color: #111;
+  background: #fff;
+}
+
+.pw-orders-filters a.active {
+  background: #111;
+  color: #fff;
+  border-color: #111;
+}
+
+/* Order cards */
+.pw-order-card {
+  background: #fff;
+  border: 1px solid #ece7dc;
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+
+.pw-order-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.pw-order-head small {
+  color: #777;
+  display: block;
+}
+
+/* Status */
+.pw-status {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  background: #eef0f5;
+  color: #344054;
+}
+
+.pw-status.placed,
+.pw-status.confirmed {
+  background: #eff6ff;
+  color: #1e40af;
+}
+
+.pw-status.shipped {
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.pw-status.out_for_delivery {
+  background: #f5f3ff;
+  color: #6d28d9;
+}
+
+.pw-status.delivered {
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.pw-status.cancelled,
+.pw-status.returned {
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.pw-status.return_requested {
+  background: #fff7ed;
+  color: #9a3412;
+}
+
+/* Order product images */
+.pw-order-items {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.pw-order-items img {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #f3f0ea;
+}
+
+/* Buttons */
+.pw-order-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pw-order-btn {
+  display: inline-block;
+  padding: 10px 20px;
+  border: 1px solid #111;
+  background: #111;
+  color: #fff;
+  text-decoration: none;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.pw-order-btn.secondary {
+  background: #fff;
+  color: #111;
+}
+
+.pw-order-btn.danger {
+  background: #b3261e;
+  border-color: #b3261e;
+}
+
+.pw-order-btn:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+/* Empty state */
+.pw-empty-orders {
+  text-align: center;
+  padding: 60px 20px;
+  color: #666;
+}
+
+/* Success banner */
+.pw-success-banner {
+  text-align: center;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 12px;
+  padding: 30px 20px;
+  margin-bottom: 24px;
+}
+
+.pw-success-banner h1 {
+  margin-top: 4px;
+}
+
+/* Order details */
+.pw-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.pw-line {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #f0ece4;
+}
+
+.pw-line img {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.pw-line div {
+  flex: 1;
+}
+
+.pw-line small {
+  color: #777;
+  display: block;
+}
+
+.pw-item-cancelled {
+  color: #b3261e !important;
+  font-weight: 600;
+}
+
+/* Price summary */
+.pw-sum-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 14px;
+}
+
+.pw-sum-row.total {
+  font-weight: 700;
+  font-size: 17px;
+  border-top: 1px solid #ece7dc;
+  margin-top: 6px;
+  padding-top: 12px;
+}
+
+/* Order timeline */
+.pw-timeline {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.pw-timeline li {
+  padding: 6px 0 6px 18px;
+  border-left: 2px solid #d9d2c3;
+  font-size: 13px;
+  position: relative;
+}
+
+.pw-timeline li::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 12px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #b5985a;
+}
+
+/* Pagination */
+.pw-pager {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.pw-pager a,
+.pw-pager span {
+  padding: 8px 14px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  text-decoration: none;
+  color: #111;
+  font-size: 13px;
+}
+
+.pw-pager .current {
+  background: #111;
+  color: #fff;
+}
+
+/* Inline reason forms */
+.pw-inline-form textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font: inherit;
+  min-height: 80px;
+  box-sizing: border-box;
+}
+
+/* Notices */
+.pw-notice {
+  padding: 12px 16px;
+  border-radius: 6px;
+  margin: 12px 0;
+}
+
+.pw-notice-success {
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.pw-notice-error {
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.pw-notice-info {
+  background: #eff6ff;
+  color: #1e40af;
+}
+
+/* Designed confirmation modal (replaces window.confirm/prompt) */
+.pw-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(14, 16, 25, .55);
+}
+
+.pw-confirm-overlay[hidden] {
+  display: none;
+}
+
+.pw-confirm-modal {
+  position: relative;
+  width: 100%;
+  max-width: 430px;
+  background: #fff;
+  border-radius: 14px;
+  padding: 30px 26px 24px;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .25);
+}
+
+.pw-confirm-close {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  border: 0;
+  background: none;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  color: #777;
+}
+
+.pw-confirm-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  font-weight: 700;
+  background: #fff7ed;
+  color: #9a3412;
+  border: 1px solid #fed7aa;
+}
+
+.pw-confirm-modal.danger .pw-confirm-icon {
+  background: #fef2f2;
+  color: #b3261e;
+  border-color: #fecaca;
+}
+
+.pw-confirm-modal h2 {
+  font-family: Georgia, serif;
+  font-size: 22px;
+  margin: 0 0 8px;
+  color: #111;
+}
+
+.pw-confirm-modal p {
+  color: #555;
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 0 0 14px;
+}
+
+.pw-confirm-field {
+  text-align: left;
+  margin-bottom: 16px;
+}
+
+.pw-confirm-field[hidden] {
+  display: none;
+}
+
+.pw-confirm-field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .4px;
+  color: #333;
+  margin-bottom: 6px;
+}
+
+.pw-confirm-field textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font: inherit;
+  min-height: 70px;
+  box-sizing: border-box;
+  resize: vertical;
+}
+
+.pw-confirm-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.pw-confirm-actions button {
+  padding: 11px 22px;
+  border-radius: 6px;
+  border: 1px solid #111;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  letter-spacing: 1.2px;
+  font-weight: 700;
+}
+
+#pwConfirmCancel {
+  background: #fff;
+  color: #111;
+}
+
+#pwConfirmOk {
+  background: #111;
+  color: #fff;
+}
+
+#pwConfirmOk.danger {
+  background: #b3261e;
+  border-color: #b3261e;
+}
+
+#pwConfirmOk:disabled,
+#pwConfirmCancel:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+/* Mobile */
+@media (max-width: 700px) {
+  .pw-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pw-orders-page {
+    padding: 24px 14px 50px;
+  }
+
+  .pw-orders-page h1 {
+    font-size: 28px;
+  }
+
+  .pw-order-search {
+    flex-wrap: wrap;
+  }
+
+  .pw-order-search input {
+    flex-basis: 100%;
+  }
+
+  .pw-order-foot {
+    align-items: flex-start;
+  }
+
+  .pw-order-btn {
+    padding: 9px 12px;
+    font-size: 11px;
+  }
+}

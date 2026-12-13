@@ -1,0 +1,97 @@
+
+<header class="navbar-wrapper">
+  <nav class="navbar">
+
+    <!-- Logo -->
+    <a href="/" class="navbar-logo">
+      <span class="logo-icon"><i data-lucide="sparkles" class="ic"></i></span>
+      <span>Perfume World</span>
+    </a>
+
+    <!-- Navigation Links -->
+    <div class="navbar-links">
+
+      <a href="/" class="<%= typeof activePage !== 'undefined' && activePage === 'home' ? 'active' : '' %>">
+        Home
+      </a>
+
+      <a href="/shop" class="<%= typeof activePage !== 'undefined' && activePage === 'shop' ? 'active' : '' %>">
+        Shop
+      </a>
+
+      <a href="/collections" class="<%= typeof activePage !== 'undefined' && activePage === 'collections' ? 'active' : '' %>">
+        Collections
+      </a>
+
+      <a href="/about" class="<%= typeof activePage !== 'undefined' && activePage === 'about' ? 'active' : '' %>">
+        About
+      </a>
+
+      <a href="/deals" class="<%= typeof activePage !== 'undefined' && activePage === 'deals' ? 'active' : '' %>">
+        Deals
+      </a>
+
+    </div>
+
+    <!-- Right Actions -->
+    <div class="navbar-actions">
+
+      <a href="/wishlist" class="navbar-icon" aria-label="Wishlist">
+        <i data-lucide="heart" class="ic"></i>
+        <% if (typeof wishlistCount !== 'undefined' && wishlistCount > 0) { %>
+          <span class="icon-count" id="wishlistBadge"><%= wishlistCount %></span>
+        <% } %>
+      </a>
+
+      <a href="/cart" class="navbar-icon" aria-label="Cart">
+        <i data-lucide="shopping-bag" class="ic"></i>
+        <% if (typeof cartCount !== 'undefined' && cartCount > 0) { %>
+          <span class="icon-count" id="cartBadge"><%= cartCount %></span>
+        <% } %>
+      </a>
+
+      <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+
+        <a href="/dashboard" class="profile-image">
+          <% if (currentUser.profileImage) { %>
+            <img
+              src="<%= currentUser.profileImage %>"
+              alt="Profile"
+            >
+          <% } else { %>
+            <span class="profile-placeholder">
+              <%= currentUser.name
+                ? currentUser.name.charAt(0).toUpperCase()
+                : 'P' %>
+            </span>
+          <% } %>
+        </a>
+
+        <form action="/logout" method="POST" class="navbar-logout-form">
+          <button type="submit" class="navbar-login-btn"><i data-lucide="log-out" class="ic"></i> Logout</button>
+        </form>
+
+      <% } else { %>
+
+        <a href="/login" class="navbar-login-btn">
+          <i data-lucide="log-in" class="ic"></i> Login
+        </a>
+
+      <% } %>
+
+    </div>
+
+    <!-- Mobile Menu -->
+    <button class="menu-toggle" id="menuToggle" aria-label="Open menu"><i data-lucide="menu" class="ic"></i></button>
+
+  </nav>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="/">Home</a>
+    <a href="/shop">Shop</a>
+    <a href="/collections">Collections</a>
+    <a href="/about">About</a>
+    <a href="/deals">Deals</a>
+  </div>
+
+</header>

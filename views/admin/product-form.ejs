@@ -1,0 +1,286 @@
+<% const editing = Boolean(product); %>
+<% const v0 = editing && product.variants[0] ? product.variants[0] : null; %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/admin/css/admin.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
+</head>
+
+<body>
+  <div class="admin-layout">
+    <%- include("partials/sidebar") %>
+    <main class="main-content">
+      <%- include("partials/topbar") %>
+
+      <div class="user-management-content">
+
+        <div class="pw-breadcrumb"><a href="/admin/dashboard">Dashboard</a> / <a href="/admin/products">Products</a> / <b><%= editing ? 'Edit Product' : 'Add Product' %></b></div>
+
+        <section class="um-page-header">
+          <div>
+            <h1><%= editing ? 'Edit Product' : 'Add New Product' %></h1>
+            <p><%= editing ? 'Update product information, images and visibility. Manage sizes, prices and stock from the product page.' : 'Create a product with its first size. More sizes can be added afterwards.' %></p>
+          </div>
+        </section>
+
+        <form id="productForm" novalidate
+              data-mode="<%= editing ? 'edit' : 'create' %>"
+              data-id="<%= editing ? product._id : '' %>"
+              data-min-images="<%= limits.minImages %>"
+              data-max-images="<%= limits.maxImages %>">
+
+          <div class="pw-form-error" id="productFormError" hidden></div>
+
+          <div class="pw-two-col">
+            <div>
+
+              <!-- BASIC INFORMATION -->
+              <div class="pw-card">
+                <h3>Basic Information</h3>
+
+                <div class="pw-field">
+                  <label for="name">Product name *</label>
+                  <input type="text" id="name" name="name" maxlength="120" value="<%= editing ? product.name : '' %>" placeholder="e.g. Ethereal Velvet Oud">
+                  <div class="pw-field-error" data-error-for="name"></div>
+                </div>
+
+                <div class="pw-grid-2">
+                  <div class="pw-field">
+                    <label for="slug">Slug (automatic)</label>
+                    <input type="text" id="slug" class="pw-readonly" readonly value="<%= editing ? product.slug : '' %>" placeholder="generated from the name">
+                  </div>
+                  <div class="pw-field">
+                    <label for="brand">Brand *</label>
+                    <input type="text" id="brand" name="brand" maxlength="80" value="<%= editing ? product.brand : '' %>" placeholder="e.g. Dior">
+                    <div class="pw-field-error" data-error-for="brand"></div>
+                  </div>
+                </div>
+
+                <div class="pw-field">
+                  <label for="category">Category *</label>
+                  <select id="category" name="category">
+                    <option value="">Select a category</option>
+                    <% categories.forEach((c) => { %>
+                      <option value="<%= c._id %>" <%= editing && String(product.category) === String(c._id) ? 'selected' : '' %>><%= c.name %><%= c.isListed ? '' : ' (unlisted)' %></option>
+                    <% }); %>
+                    <option value="__new__">＋ Add new category…</option>
+                  </select>
+                  <div class="pw-field-error" data-error-for="category"></div>
+                </div>
+
+                <div class="pw-field">
+                  <label for="shortDescription">Short description * <small class="pw-meta">(shown on product cards)</small></label>
+                  <textarea id="shortDescription" name="shortDescription" maxlength="200" style="min-height:60px"><%= editing ? product.shortDescription : '' %></textarea>
+                  <div class="pw-field-error" data-error-for="shortDescription"></div>
+                </div>
+
+                <div class="pw-field">
+                  <label for="description">Full description *</label>
+                  <textarea id="description" name="description" maxlength="3000"><%= editing ? product.description : '' %></textarea>
+                  <div class="pw-field-error" data-error-for="description"></div>
+                </div>
+
+                <div class="pw-field">
+                  <label for="highlights">Highlights (one per line, up to 8)</label>
+                  <textarea id="highlights" name="highlights" style="min-height:70px"><%= editing ? product.highlights.join('\n') : '' %></textarea>
+                  <div class="pw-field-error" data-error-for="highlights"></div>
+                </div>
+              </div>
+
+              <!-- GALLERY -->
+              <div class="pw-card">
+                <h3>Product Gallery</h3>
+                <p class="pw-help">JPG, PNG or WEBP · max 5 MB each · at least 300×300 px · minimum <%= limits.minImages %> images, maximum <%= limits.maxImages %>. Each image is cropped to a square before upload. The first image is the main image.</p>
+                <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp" multiple hidden>
+                <input type="file" id="replaceInput" accept="image/jpeg,image/png,image/webp" hidden>
+                <div class="pw-dropzone" id="dropzone" tabindex="0" role="button" aria-label="Add product images">
+                  <div style="font-size:26px">⬆</div>
+                  <strong>Drag and drop images here</strong>
+                  <div class="pw-help">or <u>browse files</u></div>
+                </div>
+                <div class="pw-image-errors" id="imageErrors" aria-live="polite"></div>
+                <div class="pw-help" id="imageCounter"></div>
+                <div class="pw-image-grid" id="imageGrid"></div>
+                <div class="pw-field-error" data-error-for="images"></div>
+              </div>
+
+              <!-- SCENT PROFILE -->
+              <div class="pw-card">
+                <h3>Scent Profile &amp; Specs</h3>
+
+                <% if (!editing) { %>
+                <div class="pw-field">
+                  <label>Volume (first size) *</label>
+                  <div class="pw-chip-row" id="volumeChips">
+                    <% volumes.forEach((n) => { %>
+                      <label class="pw-chip"><input type="radio" name="sizeChoice" value="<%= n %>"> <%= n %>ml</label>
+                    <% }); %>
+                    <label class="pw-chip"><input type="radio" name="sizeChoice" value="custom"> Custom</label>
+                  </div>
+                  <input type="number" id="size" name="size" min="1" max="5000" step="1" placeholder="Volume in ml" style="margin-top:8px;max-width:180px" hidden>
+                  <div class="pw-field-error" data-error-for="size"></div>
+                </div>
+                <% } %>
+
+                <div class="pw-grid-3">
+                  <div class="pw-field">
+                    <label for="concentration">Concentration *</label>
+                    <select id="concentration" name="concentration">
+                      <option value="">Select</option>
+                      <% concentrations.forEach((c) => { %>
+                        <option value="<%= c %>" <%= editing && product.concentration === c ? 'selected' : '' %>><%= c %></option>
+                      <% }); %>
+                    </select>
+                    <div class="pw-field-error" data-error-for="concentration"></div>
+                  </div>
+                  <div class="pw-field">
+                    <label for="gender">For</label>
+                    <select id="gender" name="gender">
+                      <% ['Unisex','Men','Women'].forEach((g) => { %><option value="<%= g %>" <%= editing && product.gender === g ? 'selected' : '' %>><%= g %></option><% }); %>
+                    </select>
+                  </div>
+                  <div class="pw-field">
+                    <label for="fragranceFamily">Fragrance family</label>
+                    <div class="pw-family-row">
+                      <select id="fragranceFamily" name="fragranceFamily">
+                        <option value="">Not specified</option>
+                        <% families.forEach((f) => { %><option value="<%= f %>" <%= editing && product.fragranceFamily === f ? 'selected' : '' %>><%= f %></option><% }); %>
+                      </select>
+                      <button type="button" class="pw-family-customize" id="customizeFamilyBtn" title="Manage fragrance families">+ Customize</button>
+                    </div>
+                    <div class="pw-field-error" data-error-for="fragranceFamily"></div>
+                  </div>
+                </div>
+
+                <div class="pw-grid-3">
+                  <div class="pw-field"><label for="notesTop">Top notes</label><input type="text" id="notesTop" name="notesTop" maxlength="120" placeholder="Saffron, Bergamot" value="<%= editing ? product.notes.top : '' %>"></div>
+                  <div class="pw-field"><label for="notesHeart">Heart notes</label><input type="text" id="notesHeart" name="notesHeart" maxlength="120" placeholder="Rose, Oud" value="<%= editing ? product.notes.heart : '' %>"></div>
+                  <div class="pw-field"><label for="notesBase">Base notes</label><input type="text" id="notesBase" name="notesBase" maxlength="120" placeholder="Amber, Sandalwood" value="<%= editing ? product.notes.base : '' %>"></div>
+                </div>
+                <div class="pw-grid-3">
+                  <div class="pw-field"><label for="longevity">Longevity</label><input type="text" id="longevity" name="longevity" maxlength="60" placeholder="8–10 hours" value="<%= editing ? product.longevity : '' %>"></div>
+                  <div class="pw-field"><label for="projection">Projection</label><input type="text" id="projection" name="projection" maxlength="60" placeholder="Moderate" value="<%= editing ? product.projection : '' %>"></div>
+                  <div class="pw-field"><label for="occasion">Occasion</label><input type="text" id="occasion" name="occasion" maxlength="60" placeholder="Evening" value="<%= editing ? product.occasion : '' %>"></div>
+                </div>
+              </div>
+
+              <!-- PRICING -->
+              <div class="pw-card">
+                <h3>Pricing &amp; Financials</h3>
+                <% if (editing) { %>
+                  <p class="pw-help">Prices, stock and SKUs belong to each size. <a href="/admin/products/<%= product._id %>">Manage variants →</a></p>
+                <% } else { %>
+                  <div class="pw-grid-3">
+                    <div class="pw-field"><label for="price">Regular price (₹) *</label><input type="number" id="price" name="price" min="1" step="0.01"><div class="pw-field-error" data-error-for="price"></div></div>
+                    <div class="pw-field"><label for="salePrice">Sale price (₹)</label><input type="number" id="salePrice" name="salePrice" min="1" step="0.01" placeholder="Optional"><div class="pw-field-error" data-error-for="salePrice"></div></div>
+                    <div class="pw-field"><label for="costPrice">Cost price (₹)</label><input type="number" id="costPrice" name="costPrice" min="0" step="0.01" value="0"><div class="pw-field-error" data-error-for="costPrice"></div></div>
+                  </div>
+                  <div class="pw-margin-box"><div><small>EST. PROFIT MARGIN</small><b id="marginPct">—</b></div><div><small>PROFIT PER UNIT</small><b id="marginAmount">—</b></div></div>
+                <% } %>
+                <div class="pw-field" style="max-width:200px;margin-top:12px">
+                  <label for="taxRate">Tax rate (%)</label>
+                  <input type="number" id="taxRate" name="taxRate" min="0" max="100" step="0.01" value="<%= editing ? product.taxRate : 0 %>">
+                  <div class="pw-field-error" data-error-for="taxRate"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT COLUMN -->
+            <div>
+              <div class="pw-card pw-preview-card">
+                <h3>Store Preview</h3>
+                <img id="previewImage" alt="" src="">
+                <p class="pw-meta" id="previewBrand" style="margin-top:10px">BRAND</p>
+                <strong id="previewName">Product name</strong>
+                <div class="pw-big" id="previewPrice" style="font-size:22px">—</div>
+              </div>
+
+              <div class="pw-card">
+                <h3>Inventory &amp; Status</h3>
+                <% if (!editing) { %>
+                  <div class="pw-field"><label for="stock">On hand (units) *</label><input type="number" id="stock" name="stock" min="0" step="1" value="0"><div class="pw-field-error" data-error-for="stock"></div></div>
+                  <div class="pw-field"><label for="lowStockThreshold">Low stock alert at</label><input type="number" id="lowStockThreshold" name="lowStockThreshold" min="0" step="1" value="5"><div class="pw-field-error" data-error-for="lowStockThreshold"></div></div>
+                  <div class="pw-field"><label>SKU</label><input type="text" class="pw-readonly" readonly value="Generated automatically (unique)"></div>
+                <% } else { %>
+                  <p class="pw-meta">Total stock: <b><%= product.totalStock %></b> units across <%= product.variants.length %> variant(s).</p>
+                  <p class="pw-meta">SKU<%= product.variants.length > 1 ? 's' : '' %>: <%= product.variants.map((v) => v.sku).join(', ') %></p>
+                <% } %>
+                <label class="pw-toggle"><span>Visible on Store</span><input type="checkbox" id="isListed" <%= !editing || product.isListed ? 'checked' : '' %>></label>
+                <label class="pw-toggle"><span>Feature on Home</span><input type="checkbox" id="isFeatured" <%= editing && product.isFeatured ? 'checked' : '' %>></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="pw-sticky-bar">
+            <a class="pw-btn secondary" href="<%= editing ? '/admin/products/' + product._id : '/admin/products' %>" id="discardChanges">Discard Changes</a>
+            <button type="submit" class="pw-btn" id="productSubmit"><%= editing ? 'Save Changes' : 'Publish to Store' %></button>
+          </div>
+        </form>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ADD CATEGORY (without leaving this page) -->
+  <div class="um-modal-overlay" id="newCategoryModal">
+    <div class="um-modal pw-modal-wide">
+      <button class="um-modal-close" type="button" data-close-modal aria-label="Close"><i data-lucide="x"></i></button>
+      <h2>Add Category</h2>
+      <div class="pw-form-error" id="newCategoryError" hidden></div>
+      <div class="pw-field"><label for="newCategoryName">Category name</label><input type="text" id="newCategoryName" maxlength="60" placeholder="Letters only, e.g. Arabic Oud"><div class="pw-field-error" id="newCategoryNameError"></div></div>
+      <div class="pw-field"><label for="newCategoryDescription">Description (optional)</label><input type="text" id="newCategoryDescription" maxlength="300"></div>
+      <div class="um-modal-actions">
+        <button type="button" class="modal-cancel" data-close-modal id="cancelNewCategory">Cancel</button>
+        <button type="button" class="modal-primary" id="saveNewCategory">Save category</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MANAGE FRAGRANCE FAMILIES MODAL (inside the product form) -->
+  <div class="um-modal-overlay" id="manageFamiliesModal">
+    <div class="um-modal pw-modal-wide">
+      <button class="um-modal-close" type="button" data-close-modal aria-label="Close"><i data-lucide="x"></i></button>
+      <h2>Manage Fragrance Families</h2>
+      <div class="pw-form-error" id="manageFamiliesError" hidden></div>
+      <ul class="pw-family-list" id="familyList"></ul>
+      <div class="pw-family-add" id="familyAddRow" hidden>
+        <input type="text" id="newFamilyName" maxlength="40" placeholder="New family name (letters only)">
+        <button type="button" class="modal-primary" id="saveNewFamily">Save</button>
+        <button type="button" class="modal-cancel" id="cancelNewFamily">Cancel</button>
+      </div>
+      <div class="um-modal-actions">
+        <button type="button" class="modal-primary" id="showAddFamily">+ Add New Family</button>
+        <button type="button" class="modal-cancel" data-close-modal id="doneManageFamilies">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CROP MODAL -->
+  <div class="um-modal-overlay" id="cropModal">
+    <div class="um-modal pw-modal-wide">
+      <h2>Crop image</h2>
+      <p class="pw-help" id="cropFileName"></p>
+      <div class="pw-crop-stage"><img id="cropImage" alt="Image to crop"></div>
+      <div class="um-modal-actions">
+        <button type="button" class="modal-cancel" id="cropSkip">Skip this image</button>
+        <button type="button" class="modal-primary" id="cropConfirm">Crop &amp; use</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="application/json" id="existingImages"><%- JSON.stringify(editing ? product.images : []).replace(/</g, '\\u003c') %></script>
+
+  <div class="pw-toast-stack" id="toastStack" aria-live="polite"></div>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js" defer></script>
+  <script src="/admin/js/admin.js" defer></script>
+  <script src="/admin/js/admin-common.js" defer></script>
+  <script src="/admin/js/product-form.js" defer></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</body>
+</html>

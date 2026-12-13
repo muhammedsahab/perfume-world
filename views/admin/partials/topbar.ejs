@@ -1,0 +1,18 @@
+<header class="topbar">
+  <button type="button" class="topbar-action" id="mobileMenuButton" aria-label="Open menu">☰</button>
+
+  <form class="topbar-search" method="GET" action="/admin/orders" role="search">
+    <i data-lucide="search"></i>
+    <input type="search" name="q" maxlength="60" placeholder="Search orders, products, or customers..." aria-label="Search orders, products, or customers">
+  </form>
+
+  <div class="topbar-right">
+    <div class="topbar-admin">
+      <div class="topbar-admin-details">
+        <strong><%= typeof currentAdmin !== 'undefined' && currentAdmin ? currentAdmin.name : 'Admin' %></strong>
+        <span>Administrator</span>
+      </div>
+      <span class="topbar-admin-avatar"><%= typeof currentAdmin !== 'undefined' && currentAdmin ? (currentAdmin.name || 'A').charAt(0).toUpperCase() : 'A' %></span>
+    </div>
+  </div>
+</header>

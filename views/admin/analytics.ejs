@@ -1,0 +1,227 @@
+<% const inr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN'); %>
+<% const lakh = (n) => Number(n || 0) >= 100000 ? '₹' + (Number(n) / 100000).toFixed(1) + 'L' : inr(n); %>
+<% const catColors = ['#2563eb', '#12b76a', '#b54708', '#6941c6', '#363f72', '#98a2b3']; %>
+<% let donutStops = []; let acc = 0; report.categoryRevenue.forEach((c, i) => { const from = acc; acc += c.share; donutStops.push(`${catColors[i % catColors.length]} ${from}% ${acc}%`); }); %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/admin/css/admin.css">
+  <link rel="stylesheet" href="/admin/css/analytics.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <%- include("partials/sidebar") %>
+    <main class="main-content">
+      <%- include("partials/topbar") %>
+      <div class="user-management-content qa-page">
+
+        <div class="qa-header-row">
+          <div>
+            <h1>Sales &amp; Reports</h1>
+            <p class="qa-sub">Track revenue, sales performance, and growth with real-time store analytics. Cancelled and returned orders are excluded from revenue.</p>
+          </div>
+          <div class="qa-actions">
+            <a class="qa-btn" href="/admin/analytics/export<%= report.exportParams ? '?' + report.exportParams : '' %>"><i data-lucide="file-down"></i> Export PDF</a>
+            <button type="button" class="qa-btn primary" onclick="window.print()"><i data-lucide="printer"></i> Print Report</button>
+          </div>
+        </div>
+
+        <form method="GET" action="/admin/analytics" class="qa-filters">
+          <div>
+            <label for="qaRange">DATE RANGE</label>
+            <select id="qaRange" name="range">
+              <option value="7" <%= report.filters.range === 7 ? 'selected' : '' %>>Last 7 Days</option>
+              <option value="30" <%= report.filters.range === 30 ? 'selected' : '' %>>Last 30 Days</option>
+              <option value="90" <%= report.filters.range === 90 ? 'selected' : '' %>>Last 90 Days</option>
+              <option value="365" <%= report.filters.range === 365 ? 'selected' : '' %>>Last 12 Months</option>
+            </select>
+          </div>
+          <div>
+            <label for="qaCategory">CATEGORY</label>
+            <select id="qaCategory" name="category">
+              <option value="">All Categories</option>
+              <% report.categories.forEach((c) => { %><option value="<%= c._id %>" <%= report.filters.category === c._id ? 'selected' : '' %>><%= c.name %></option><% }); %>
+            </select>
+          </div>
+          <div>
+            <label for="qaBrand">BRAND</label>
+            <select id="qaBrand" name="brand">
+              <option value="">All Brands</option>
+              <% report.brands.forEach((b) => { %><option value="<%= b %>" <%= report.filters.brand === b ? 'selected' : '' %>><%= b %></option><% }); %>
+            </select>
+          </div>
+          <div>
+            <label for="qaPayment">PAYMENT</label>
+            <select id="qaPayment" name="paymentMethod">
+              <option value="">All Methods</option>
+              <option value="cod" <%= report.filters.paymentMethod === 'cod' ? 'selected' : '' %>>Cash on Delivery</option>
+            </select>
+          </div>
+          <button type="submit" class="qa-filter-btn" aria-label="Apply filters" title="Apply filters"><i data-lucide="search"></i></button>
+          <% if (report.hasFilters) { %><a class="qa-clear" href="/admin/analytics">Clear filters</a><% } %>
+        </form>
+
+        <div class="qa-kpis">
+          <div class="qa-card qa-kpi" style="--qa-accent:#2563eb">
+            <div class="qa-kpi-top"><span class="qa-kpi-icon"><i data-lucide="indian-rupee"></i></span><span class="qa-delta <%= report.deltas.revenue.direction %>"><%= report.deltas.revenue.text %></span></div>
+            <div class="qa-kpi-label">TOTAL REVENUE</div>
+            <div class="qa-kpi-value"><%= inr(report.revenue) %></div>
+          </div>
+          <div class="qa-card qa-kpi" style="--qa-accent:#12b76a">
+            <div class="qa-kpi-top"><span class="qa-kpi-icon green"><i data-lucide="shopping-bag"></i></span><span class="qa-delta <%= report.deltas.orders.direction %>"><%= report.deltas.orders.text %></span></div>
+            <div class="qa-kpi-label">TOTAL ORDERS</div>
+            <div class="qa-kpi-value"><%= report.ordersCount.toLocaleString('en-IN') %></div>
+          </div>
+          <div class="qa-card qa-kpi" style="--qa-accent:#f79009">
+            <div class="qa-kpi-top"><span class="qa-kpi-icon orange"><i data-lucide="chart-no-axes-combined"></i></span><span class="qa-delta <%= report.deltas.aov.direction %>"><%= report.deltas.aov.text %></span></div>
+            <div class="qa-kpi-label">AVG ORDER VALUE</div>
+            <div class="qa-kpi-value"><%= inr(report.aov) %></div>
+          </div>
+          <div class="qa-card qa-kpi" style="--qa-accent:#1849a9">
+            <div class="qa-kpi-top"><span class="qa-kpi-icon navy"><i data-lucide="wallet"></i></span><span class="qa-delta <%= report.deltas.profit.direction %>"><%= report.deltas.profit.text %></span></div>
+            <div class="qa-kpi-label">NET PROFIT (EST.)</div>
+            <div class="qa-kpi-value"><%= inr(report.profit) %></div>
+          </div>
+        </div>
+
+        <div class="qa-row">
+          <section class="qa-card">
+            <div class="qa-trend-head">
+              <div>
+                <h3>Revenue Trend</h3>
+                <p class="qa-sub">Daily performance for the last <%= report.rangeDays %> days</p>
+              </div>
+              <div class="qa-seg" role="group" aria-label="Trend grouping">
+                <button type="button" data-bucket="daily" class="<%= report.defaultBucket === 'daily' ? 'active' : '' %>">Daily</button>
+                <button type="button" data-bucket="weekly" class="<%= report.defaultBucket === 'weekly' ? 'active' : '' %>">Weekly</button>
+                <button type="button" data-bucket="monthly">Monthly</button>
+              </div>
+            </div>
+            <div class="qa-chart" id="qaChart" aria-label="Revenue trend chart"></div>
+            <div class="qa-bar-labels" id="qaChartLabels"></div>
+          </section>
+
+          <section class="qa-card">
+            <h3>Revenue by Category</h3>
+            <p class="qa-sub">Distribution of main product categories</p>
+            <% if (report.categoryRevenue.length > 0) { %>
+              <div class="qa-donut-wrap">
+                <div class="qa-donut" style="background: conic-gradient(<%= donutStops.join(', ') %>)">
+                  <div class="qa-donut-center"><strong><%= report.topCategory.share %>%</strong><small><%= report.topCategory.name %></small></div>
+                </div>
+                <ul class="qa-legend">
+                  <% report.categoryRevenue.forEach((c, i) => { %>
+                    <li><span class="dot" style="background:<%= catColors[i % catColors.length] %>"></span><%= c.name %><b><%= lakh(c.revenue) %></b></li>
+                  <% }); %>
+                </ul>
+              </div>
+            <% } else { %>
+              <p class="qa-empty">No revenue in this period yet.</p>
+            <% } %>
+          </section>
+        </div>
+
+        <div class="qa-row-2">
+          <section class="qa-card">
+            <div class="qa-trend-head">
+              <h3>Top Selling Products</h3>
+              <a class="qa-view-all" href="/admin/products">View All</a>
+            </div>
+            <% if (report.topProducts.length > 0) { %>
+              <table class="qa-table">
+                <thead><tr><th>RANK</th><th>PRODUCT</th><th class="num">UNITS</th><th class="num">REVENUE</th></tr></thead>
+                <tbody>
+                  <% report.topProducts.forEach((p, i) => { %>
+                    <tr>
+                      <td>#<%= i + 1 %></td>
+                      <td><span class="qa-prod"><% if (p.image) { %><img src="<%= p.image %>" alt=""><% } %><span><a href="/admin/products/<%= p._id %>" style="color:inherit;text-decoration:none;font-weight:600"><%= p.name %></a><small><%= p.brand %></small></span></span></td>
+                      <td class="num"><%= p.units %></td>
+                      <td class="num"><strong><%= inr(p.revenue) %></strong></td>
+                    </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+            <% } else { %>
+              <p class="qa-empty">Sales will appear here after the first orders.</p>
+            <% } %>
+          </section>
+
+          <div class="qa-side-stack">
+            <section class="qa-card qa-insight">
+              <h3><i data-lucide="sparkles"></i> Business Insight</h3>
+              <% if (report.insight.topCategory) { %>
+                <p>Your highest revenue category this period is <strong><%= report.insight.topCategory.name %></strong> with a share of <strong><%= report.insight.topCategory.share %>%</strong>. Keep its best sellers in stock and consider featuring them in the storefront.</p>
+              <% } else { %>
+                <p>No counted orders in this period yet — insights will appear once sales come in.</p>
+              <% } %>
+              <div class="qa-insight-stats">
+                <div><small>BEST BRAND</small><strong><%= report.insight.bestBrand %></strong></div>
+                <div><small>RETURNING CUSTOMERS</small><strong><%= report.insight.returningPct %>%</strong></div>
+              </div>
+            </section>
+
+            <section class="qa-card">
+              <h3>Customer Growth</h3>
+              <div class="qa-growth-bar"><span class="new" style="width:<%= report.customers.newPct %>%"></span><span class="ret" style="width:<%= report.customers.returningPct %>%"></span></div>
+              <div class="qa-growth-labels"><span>NEW CUSTOMERS&nbsp; <%= report.customers.newPct %>%</span><span>RETURNING&nbsp; <%= report.customers.returningPct %>%</span></div>
+              <div class="qa-growth-stats">
+                <div><strong><%= report.customers.newCount %></strong><small>New in period</small></div>
+                <div><strong><%= report.customers.returningCount %></strong><small>Returning</small></div>
+                <div><strong><%= report.customers.totalAll %></strong><small>Total customers</small></div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <section class="qa-card">
+          <div class="qa-trend-head">
+            <h3>Recent Transactions</h3>
+            <a class="qa-view-all" href="/admin/analytics/export<%= report.exportParams ? '?' + report.exportParams : '' %>">Export All</a>
+          </div>
+          <% if (report.transactions.length > 0) { %>
+            <div style="overflow-x:auto">
+            <table class="qa-table">
+              <thead><tr><th>INVOICE</th><th>CUSTOMER</th><th class="num">AMOUNT</th><th>METHOD</th><th>STATUS</th><th>ACTION</th></tr></thead>
+              <tbody>
+                <% report.transactions.forEach((t) => { %>
+                  <tr>
+                    <td><a class="qa-invoice-link" href="/admin/orders/<%= t._id %>"><%= t.invoiceNo %></a></td>
+                    <td><%= t.customerName %><% if (t.customerEmail) { %><small style="display:block;color:#667085"><%= t.customerEmail %></small><% } %></td>
+                    <td class="num"><strong><%= inr(t.total) %></strong></td>
+                    <td><%= t.methodLabel %></td>
+                    <td><span class="qa-status <%= t.statusLabel.cls %>"><%= t.statusLabel.text %></span></td>
+                    <td><a class="qa-dl" href="/admin/orders/<%= t._id %>/invoice" title="Download invoice" aria-label="Download invoice for <%= t.invoiceNo %>"><i data-lucide="download"></i></a></td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+            </div>
+          <% } else { %>
+            <p class="qa-empty">No transactions found for the selected filters.</p>
+          <% } %>
+          <div class="qa-txn-foot">
+            <span>Showing <strong><%= report.txnPagination.start %>-<%= report.txnPagination.end %></strong> of <strong><%= report.txnPagination.total %></strong> transactions • Page <strong><%= report.txnPagination.page %></strong> of <strong><%= report.txnPagination.totalPages %></strong></span>
+            <span class="qa-pager">
+              <a class="<%= report.txnPagination.hasPrev ? '' : 'disabled' %>" href="<%= report.txnPagination.hasPrev ? report.txnPagination.prevUrl : '#' %>"><i data-lucide="chevron-left"></i> Previous</a>
+              <a class="<%= report.txnPagination.hasNext ? '' : 'disabled' %>" href="<%= report.txnPagination.hasNext ? report.txnPagination.nextUrl : '#' %>">Next <i data-lucide="chevron-right"></i></a>
+            </span>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script type="application/json" id="qaDailyData"><%- JSON.stringify(report.dailySeries).replace(/</g, "\\u003c") %></script>
+  <div class="pw-toast-stack" id="toastStack" aria-live="polite"></div>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <script src="/admin/js/admin.js" defer></script>
+  <script src="/admin/js/admin-common.js" defer></script>
+  <script src="/admin/js/analytics.js" defer></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>lucide.createIcons();</script>
+</body>
+</html>

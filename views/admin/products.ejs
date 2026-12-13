@@ -1,0 +1,383 @@
+<% const inr=(n)=> '₹' + Number(n || 0).toLocaleString('en-IN'); %>
+  <!DOCTYPE html>
+  <html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+      <%= title %>
+    </title>
+    <link rel="stylesheet" href="/admin/css/admin.css">
+  </head>
+
+  <body>
+    <div class="admin-layout">
+      <%- include("partials/sidebar") %>
+
+        <main class="main-content">
+          <%- include("partials/topbar") %>
+
+            <div class="user-management-content">
+
+              <section class="um-page-header">
+                <div class="pw-header-row" style="width:100%">
+                  <div>
+                    <h1>Luxury Fragrance Catalog</h1>
+                    <p>Manage luxury perfumes, inventory, pricing, and product availability.</p>
+                  </div>
+                  <a class="pw-btn" href="/admin/products/add">+ Add New Product</a>
+                </div>
+              </section>
+
+              <div class="pw-stat-grid">
+                <div class="pw-stat"><span>TOTAL PRODUCTS</span><strong>
+                    <%= stats.totalProducts %>
+                  </strong></div>
+                <div class="pw-stat ok"><span>ACTIVE PRODUCTS</span><strong>
+                    <%= stats.activeProducts %>
+                  </strong></div>
+                <div class="pw-stat bad"><span>OUT OF STOCK</span><strong>
+                    <%= stats.outOfStock %>
+                  </strong></div>
+                <div class="pw-stat warn"><span>LOW STOCK</span><strong>
+                    <%= stats.lowStock %>
+                  </strong></div>
+              </div>
+
+              <form method="GET" action="/admin/products" class="um-filter-panel">
+                <div class="um-filter-field um-search-field">
+                  <label for="productSearch">SEARCH PRODUCTS</label>
+                  <div class="um-input-wrap">
+                    <span><i data-lucide="search"></i></span>
+                    <input type="text" id="productSearch" name="q" maxlength="80" value="<%= filters.q %>"
+                      placeholder="Product name, brand or SKU...">
+                  </div>
+                </div>
+
+                <div class="um-filter-field">
+                  <label for="productCategory">CATEGORY</label>
+                  <select id="productCategory" name="category">
+                    <option value="">All categories</option>
+                    <% categories.forEach((c)=> { %>
+                      <option value="<%= c._id %>" <%=filters.category===String(c._id) ? 'selected' : '' %>><%= c.name
+                          %>
+                      </option>
+                      <% }); %>
+                  </select>
+                </div>
+
+                <div class="um-filter-field">
+                  <label for="productStatus">STATUS</label>
+                  <select id="productStatus" name="status">
+                    <option value="all" <%=filters.status==='all' ? 'selected' : '' %>>All status</option>
+                    <option value="listed" <%=filters.status==='listed' ? 'selected' : '' %>>Active</option>
+                    <option value="unlisted" <%=filters.status==='unlisted' ? 'selected' : '' %>>Hidden</option>
+                    <option value="low-stock" <%=filters.status==='low-stock' ? 'selected' : '' %>>Low stock</option>
+                    <option value="out-of-stock" <%=filters.status==='out-of-stock' ? 'selected' : '' %>>Out of stock
+                    </option>
+                  </select>
+                </div>
+
+                <div class="um-filter-field">
+                  <label for="productSort">SORT BY</label>
+                  <select id="productSort" name="sort">
+                    <option value="newest" <%=filters.sort==='newest' ? 'selected' : '' %>>Newest first</option>
+                    <option value="oldest" <%=filters.sort==='oldest' ? 'selected' : '' %>>Oldest first</option>
+                    <option value="name-asc" <%=filters.sort==='name-asc' ? 'selected' : '' %>>Name A–Z</option>
+                    <option value="price-low" <%=filters.sort==='price-low' ? 'selected' : '' %>>Price low–high</option>
+                    <option value="price-high" <%=filters.sort==='price-high' ? 'selected' : '' %>>Price high–low
+                    </option>
+                    <option value="stock-low" <%=filters.sort==='stock-low' ? 'selected' : '' %>>Stock low–high</option>
+                  </select>
+                </div>
+
+                <div class="um-filter-field">
+                  <label for="productLimit">PER PAGE</label>
+                  <select id="productLimit" name="limit">
+                    <% limits.forEach((n)=> { %>
+                      <option value="<%= n %>" <%=filters.limit===n ? 'selected' : '' %>><%= n %>
+                      </option>
+                      <% }); %>
+                  </select>
+                </div>
+
+                <div class="um-filter-buttons">
+                  <button type="submit">Search</button>
+                  <% if (filters.q || filters.category || filters.status !=='all' || filters.sort !=='newest' ||
+                    filters.limit !==10) { %>
+                    <a href="<%= clearUrl %>" class="pw-clear-link" title="Clear search and filters">Clear</a>
+                    <% } %>
+                </div>
+              </form>
+
+              <section class="um-table-card">
+                <div class="um-table-scroll">
+                  <table class="um-users-table">
+                    <thead>
+                      <tr>
+                        <th>PRODUCT</th>
+                        <th>SKU</th>
+                        <th>CATEGORY</th>
+                        <th>PRICE</th>
+                        <th>STOCK</th>
+                        <th>STATUS</th>
+                        <th>RATING</th>
+                        <th style="text-align:right">ACTIONS</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <% products.forEach((product)=> { %>
+                        <% const prices=product.variants.map((v)=> (v.salePrice && v.salePrice < v.price) ? v.salePrice
+                            : v.price); %>
+                            <% const stockClass=product.totalStock===0 ? 'pw-badge-out' : (product.hasLowStock
+                              ? 'pw-badge-low' : 'pw-badge-ok' ); %>
+                              <tr data-id="<%= product._id %>" data-name="<%= product.name %>">
+                                <td>
+                                  <div class="um-user-cell">
+                                    <% if (product.images[0]) { %><img class="pw-thumb"
+                                        src="<%= product.images[0].thumbUrl || product.images[0].url %>" alt="">
+                                      <% } %>
+                                        <div>
+                                          <a href="/admin/products/<%= product._id %>"
+                                            style="text-decoration:none;color:inherit"><strong>
+                                              <%= product.name %>
+                                            </strong></a>
+                                          <small>
+                                            <%= product.brand %>
+                                          </small>
+                                        </div>
+                                  </div>
+                                </td>
+                                <td><small>
+                                    <%= product.variants[0] ? product.variants[0].sku : '—' %>
+                                      <% if (product.variants.length> 1) { %> <span class="pw-meta">(+<%=
+                                            product.variants.length - 1 %>)</span>
+                                        <% } %>
+                                  </small></td>
+                                <td><span class="pw-pill">
+                                    <%= product.category ? product.category.name : '—' %>
+                                  </span></td>
+                                <td><strong>
+                                    <% if (prices.length) { %>
+                                      <%= inr(Math.min(...prices)) %>
+                                        <% } else { %>—<% } %>
+                                  </strong></td>
+                                <td>
+                                  <span class="pw-pill <%= stockClass %>">
+                                    <%= product.totalStock===0 ? 'Out of stock' : (product.hasLowStock ? 'Low stock'
+                                      : 'In stock' ) %>
+                                  </span>
+                                  <div class="pw-meta">
+                                    <%= product.totalStock %> units
+                                  </div>
+                                </td>
+                                <td><span
+                                    class="um-status <%= product.isListed ? 'pw-status-listed' : 'pw-status-unlisted' %>">●
+                                    <%= product.isListed ? 'Active' : 'Hidden' %>
+                                  </span></td>
+                                <td>
+                                  <% if (product.ratingCount > 0) { %><i data-lucide="star" class="pw-star-on"></i> <%= product.ratingAverage.toFixed(1) %><% } else { %>—<% } %>
+                                </td>
+
+                                <td class="um-row-actions pw-table-actions">
+
+                                  <!-- View -->
+                                  <a href="/admin/products/<%= product._id %>" class="pw-icon-link" title="View product"
+                                    aria-label="View product">
+                                    <svg
+  viewBox="0 0 24 24"
+  width="20"
+  height="20"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.8"
+  stroke-linecap="round"
+  stroke-linejoin="round">
+                                      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+                                      <circle cx="12" cy="12" r="3" />
+                                    </svg>
+                                  </a>
+
+                                  <!-- Edit -->
+                                  <a href="/admin/products/<%= product._id %>/edit" class="pw-icon-link"
+                                    title="Edit product" aria-label="Edit product">
+                                    <svg
+  viewBox="0 0 24 24"
+  width="20"
+  height="20"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.8"
+  stroke-linecap="round"
+  stroke-linejoin="round">
+                                      <path d="m16 4 4 4" />
+                                      <path d="M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z" />
+                                    </svg>
+                                  </a>
+
+                                  <!-- Hide / Show -->
+                                  <button type="button" class="toggle-product pw-icon-link"
+                                    title="<%= product.isListed ? 'Hide product' : 'Show product' %>"
+                                    aria-label="<%= product.isListed ? 'Hide product' : 'Show product' %>">
+                                    <% if (product.isListed) { %>
+                                      <svg
+  viewBox="0 0 24 24"
+  width="20"
+  height="20"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.8"
+  stroke-linecap="round"
+  stroke-linejoin="round">
+                                        <path d="M3 3l18 18" />
+                                        <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" />
+                                        <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a15 15 0 0 1-3.1 3.8" />
+                                        <path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1 0 2-.2 2.9-.5" />
+                                      </svg>
+                                      <% } else { %>
+                                        <svg
+  viewBox="0 0 24 24"
+  width="20"
+  height="20"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.8"
+  stroke-linecap="round"
+  stroke-linejoin="round">
+                                          <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+                                          <circle cx="12" cy="12" r="3" />
+                                        </svg>
+                                        <% } %>
+                                  </button>
+
+                                  <!-- Delete -->
+                                  <button type="button" class="delete-product pw-icon-link" title="Delete product"
+                                    aria-label="Delete product">
+                                    <svg
+  viewBox="0 0 24 24"
+  width="20"
+  height="20"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.8"
+  stroke-linecap="round"
+  stroke-linejoin="round">
+                                      <path d="M3 6h18" />
+                                      <path d="M8 6V4h8v2" />
+                                      <path d="m19 6-1 14H6L5 6" />
+                                      <path d="M10 11v5M14 11v5" />
+                                    </svg>
+                                  </button>
+
+                                </td>
+
+                              </tr>
+                              <% }); %>
+                    </tbody>
+                  </table>
+
+                  <% if (products.length===0) { %>
+                    <div class="pw-empty">
+                      <% if (filters.q || filters.category || filters.status !=='all' ) { %>
+                        No products match your search. <a href="<%= clearUrl %>">Clear search</a>
+                        <% } else { %>
+                          No products yet. Use “Add New Product” to create the first one.
+                          <% } %>
+                    </div>
+                    <% } %>
+                </div>
+
+                <div class="um-pagination">
+                  <div class="um-pagination-info">
+                    Showing <strong>
+                      <%= pagination.start %>-<%= pagination.end %>
+                    </strong> of <strong>
+                      <%= pagination.total %>
+                    </strong> products
+                    &nbsp;•&nbsp; Page <strong>
+                      <%= pagination.page %>
+                    </strong> of <strong>
+                      <%= pagination.totalPages %>
+                    </strong>
+                  </div>
+                  <div class="um-pagination-buttons">
+                    <a class="pw-page <%= pagination.hasPrev ? '' : 'disabled' %>"
+                      href="<%= pagination.hasPrev ? pagination.prevUrl : '#' %>"><i data-lucide="chevron-left"></i> Previous</a>
+                    <% for (let n=Math.max(1, pagination.page - 2); n <=Math.min(pagination.totalPages, pagination.page
+                      + 2); n++) { %>
+                      <a class="pw-page <%= n === pagination.page ? 'current-page' : '' %>"
+                        href="<%= pagination.pageUrl(n) %>">
+                        <%= n %>
+                      </a>
+                      <% } %>
+                        <a class="pw-page <%= pagination.hasNext ? '' : 'disabled' %>"
+                          href="<%= pagination.hasNext ? pagination.nextUrl : '#' %>">Next <i data-lucide="chevron-right"></i></a>
+                  </div>
+                </div>
+              </section>
+
+              <div class="pw-cards-3">
+                <div class="pw-card">
+                  <h3>Inventory Value</h3>
+                  <p class="pw-meta">Total estimated asset value (stock × selling price)</p>
+                  <div class="pw-big">
+                    <%= inr(inventoryValue) %>
+                  </div>
+                </div>
+
+                <div class="pw-card">
+                  <h3>Best Seller</h3>
+                  <% if (bestSeller) { %>
+                    <div class="um-user-cell">
+                      <% if (bestSeller.product.images[0]) { %><img class="pw-thumb"
+                          src="<%= bestSeller.product.images[0].thumbUrl || bestSeller.product.images[0].url %>" alt="">
+                        <% } %>
+                          <div>
+                            <a href="/admin/products/<%= bestSeller.product._id %>"><strong>
+                                <%= bestSeller.product.name %>
+                              </strong></a>
+                            <small>
+                              <%= bestSeller.units %> sold • <%= inr(bestSeller.revenue) %> revenue
+                            </small>
+                          </div>
+                    </div>
+                    <% } else { %>
+                      <p class="pw-meta">No sales yet. Your best seller will appear here after the first orders.</p>
+                      <% } %>
+                </div>
+
+                <div class="pw-card">
+                  <h3>Restock Needed</h3>
+                  <% if (restock.length===0) { %>
+                    <p class="pw-meta">All products have healthy stock.</p>
+                    <% } %>
+                      <% restock.forEach((p)=> { %>
+                        <div class="pw-toggle">
+                          <span><a href="/admin/products/<%= p._id %>">
+                              <%= p.name %>
+                            </a></span>
+                          <span class="pw-pill <%= p.totalStock === 0 ? 'pw-badge-out' : 'pw-badge-low' %>">
+                            <%= p.totalStock %> left
+                          </span>
+                        </div>
+                        <% }); %>
+                </div>
+              </div>
+
+            </div>
+        </main>
+    </div>
+
+    <%- include("partials/delete-modal") %>
+
+      <div class="pw-toast-stack" id="toastStack" aria-live="polite"></div>
+      <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+      <script src="/admin/js/admin.js" defer></script>
+      <script src="/admin/js/admin-common.js" defer></script>
+      <script src="/admin/js/products.js" defer></script>
+      <script src="https://unpkg.com/lucide@latest"></script>
+  </body>
+
+  </html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Cart | Perfume World</title>
+  <link rel="stylesheet" href="/user/css/style.css">
+</head>
+
+<body>
+
+  <%- include("partials/navbar", { activePage: "" }) %>
+
+  <main class="cart-page">
+
+    <!-- BREADCRUMB -->
+    <div class="cart-breadcrumb">
+      <a href="/">Home</a> / <span>My Cart</span>
+    </div>
+
+    <!-- HEADING -->
+    <div class="cart-heading">
+      <div>
+        <h1>Shopping Cart</h1>
+        <p>Review your selected luxury fragrances before checkout.</p>
+      </div>
+
+      <div class="cart-heading-actions">
+        <a href="/wishlist" class="cart-wishlist-btn">
+          <i data-lucide="heart" class="ic"></i> VIEW WISHLIST
+        </a>
+        <span id="cartItemCount"><%= totals.itemCount %> Item<%= totals.itemCount === 1 ? '' : 's' %></span>
+      </div>
+    </div>
+
+    <!-- CART CONTENT -->
+    <div class="cart-layout">
+
+      <!-- LEFT SIDE -->
+      <section class="cart-products-section">
+
+        <div class="cart-list-heading" id="cartListHeading" <%= lines.length ? '' : 'hidden' %>>
+          <span>PRODUCT</span>
+          <span>PRICE</span>
+        </div>
+
+        <% if (flash) { %><div class="flash-banner <%= flash.type %>" role="alert"><%= flash.message %></div><% } %>
+
+        <div id="cartFeedback" class="flash-banner" role="status" hidden></div>
+
+        <div id="cartIssuesBanner" class="flash-banner error" role="alert" <%= totals.hasIssues ? '' : 'hidden' %>>Some items are unavailable or out of stock. Remove or adjust them to continue to checkout.</div>
+
+        <!-- CART PRODUCTS (rendered from the server: prices and stock are never taken from the browser) -->
+        <div id="cartProducts" data-max-quantity="<%= maxQuantity %>">
+          <% lines.forEach((line) => { %>
+            <article class="cart-item <%= line.status !== 'ok' ? 'is-unavailable' : '' %>"
+                     data-item-id="<%= line.itemId %>" data-product-id="<%= line.productId %>" data-variant-id="<%= line.variantId %>">
+
+              <div class="cart-item-image">
+                <% if (line.image) { %><img src="<%= line.image %>" alt="<%= line.name %>"><% } %>
+              </div>
+
+              <div class="cart-item-info">
+                <span><%= line.brand || 'PERFUME WORLD' %></span>
+                <h3><%= line.name %></h3>
+                <% if (line.size) { %><p>Size: <%= line.size %>ml</p><% } %>
+
+                <p class="cart-stock-status <%= line.status === 'ok' ? 'stock-ok' : line.status === 'insufficient_stock' ? 'stock-warn' : 'stock-bad' %>">
+                  <% if (line.status === 'ok') { %><i data-lucide="circle-check" class="ic ic-sm"></i> In Stock
+                  <% } else if (line.status === 'insufficient_stock') { %><i data-lucide="triangle-alert" class="ic ic-sm"></i> <%= line.message %>
+                  <% } else { %><i data-lucide="circle-x" class="ic ic-sm"></i> <%= line.message %><% } %>
+                </p>
+
+                <% if (line.status !== 'unavailable' && line.status !== 'out_of_stock') { %>
+                <div class="cart-item-quantity">
+                  <button type="button" data-cart-action="decrement" <%= line.quantity <= 1 ? 'disabled' : '' %> aria-label="Decrease quantity"><i data-lucide="minus" class="ic ic-sm"></i></button>
+                  <span><%= line.quantity %></span>
+                  <button type="button" data-cart-action="increment" <%= line.quantity >= line.maxAllowed ? 'disabled' : '' %> aria-label="Increase quantity"><i data-lucide="plus" class="ic ic-sm"></i></button>
+                </div>
+                <% } %>
+
+                <% if (line.status !== 'unavailable') { %>
+                  <button type="button" class="cart-move-wishlist" data-wishlist-toggle="<%= line.productId %>"
+                          data-wishlist-label="1" aria-pressed="<%= wishlistIds.has(String(line.productId)) %>">
+                    <i data-lucide="heart" class="ic ic-sm"></i> <%= wishlistIds.has(String(line.productId)) ? 'In Wishlist' : 'Add to Wishlist' %>
+                  </button>
+                <% } %>
+
+                <button type="button" class="cart-item-remove" data-cart-action="remove"><i data-lucide="trash-2" class="ic ic-sm"></i> Remove</button>
+              </div>
+
+              <div class="cart-item-price">
+                <% if (line.status === 'ok' || line.status === 'insufficient_stock') { %>
+                  <strong>₹<%= line.lineTotal.toLocaleString('en-IN') %></strong>
+                  <% if (line.mrp > line.unitPrice) { %><del style="display:block;opacity:.6;font-size:.85em;">₹<%= line.lineMrp.toLocaleString('en-IN') %></del><% } %>
+                <% } %>
+              </div>
+            </article>
+          <% }); %>
+        </div>
+
+        <!-- EMPTY CART -->
+        <div class="cart-empty" id="cartEmpty" <%= lines.length ? 'hidden' : '' %>>
+          <h2>Your Cart is Empty</h2>
+          <p>Discover your favourite fragrances.</p>
+          <a href="/shop">CONTINUE SHOPPING</a>
+        </div>
+
+        <!-- COUPON -->
+        <div class="cart-coupon-section" id="cartCouponSection" <%= lines.length ? '' : 'hidden' %>>
+          <h3>APPLY PROMO CODE</h3>
+
+          <% if (totals.coupon) { %>
+            <p id="cartCouponFeedback">Coupon <strong><%= totals.coupon.code %></strong> applied — you save ₹<%= totals.couponDiscount.toLocaleString('en-IN') %>.
+              <button type="button" id="removeCartCoupon" style="margin-left:8px;text-decoration:underline;background:none;border:0;cursor:pointer;">Remove</button></p>
+          <% } else { %>
+            <div class="cart-coupon-input">
+              <input type="text" id="cartCouponInput" maxlength="20" placeholder="Enter coupon code" autocomplete="off">
+              <button type="button" id="applyCartCoupon">APPLY</button>
+            </div>
+            <p id="cartCouponFeedback" role="status"><%= totals.couponMessage %></p>
+          <% } %>
+
+          <% if (coupons.length && !totals.coupon) { %>
+            <div class="available-coupons">
+              <% coupons.forEach((c) => { %>
+                <button type="button" data-coupon="<%= c.code %>" title="<%= c.description %>"><%= c.code %></button>
+              <% }); %>
+            </div>
+          <% } %>
+        </div>
+
+      </section>
+
+      <!-- RIGHT SIDE: ORDER SUMMARY -->
+      <aside class="cart-summary">
+
+        <h2>Order Summary</h2>
+
+        <div class="cart-summary-line">
+          <span>Subtotal</span>
+          <strong id="cartSubtotal">₹<%= totals.subtotal.toLocaleString('en-IN') %></strong>
+        </div>
+
+        <div class="cart-summary-line">
+          <span>Discount Applied</span>
+          <strong id="cartDiscount">−₹<%= totals.discount.toLocaleString('en-IN') %></strong>
+        </div>
+
+        <div class="cart-summary-line">
+          <span>Shipping</span>
+          <strong class="cart-free" id="cartShipping">FREE</strong>
+        </div>
+
+        <div class="cart-summary-line">
+          <span>Tax</span>
+          <strong id="cartTax">Included</strong>
+        </div>
+
+        <div class="cart-summary-total">
+          <span>GRAND TOTAL</span>
+          <strong id="cartTotal">₹<%= totals.total.toLocaleString('en-IN') %></strong>
+        </div>
+
+        <a href="<%= totals.canCheckout ? '/checkout' : '#' %>" class="cart-checkout-btn" id="cartCheckoutBtn"
+           <%- totals.canCheckout ? '' : 'aria-disabled="true" style="opacity:.55;pointer-events:none;"' %>>
+          PROCEED TO CHECKOUT <i data-lucide="arrow-right" class="ic ic-sm"></i>
+        </a>
+
+        <div class="cart-payment-icons">
+          <span>UPI</span>
+          <span>VISA</span>
+          <span>MASTER</span>
+          <span>COD</span>
+        </div>
+
+        <p class="cart-secure-text"><i data-lucide="lock" class="ic ic-sm"></i> Secure encrypted checkout</p>
+
+        <div class="cart-service-grid">
+          <div>
+            <strong><i data-lucide="truck" class="ic"></i></strong>
+            <span>FREE SHIPPING</span>
+          </div>
+          <div>
+            <strong><i data-lucide="shield-check" class="ic"></i></strong>
+            <span>100% AUTHENTIC</span>
+          </div>
+          <div>
+            <strong><i data-lucide="headphones" class="ic"></i></strong>
+            <span>24/7 SUPPORT</span>
+          </div>
+          <div>
+            <strong><i data-lucide="rotate-ccw" class="ic"></i></strong>
+            <span>EASY RETURNS</span>
+          </div>
+        </div>
+
+      </aside>
+
+    </div>
+
+    <!-- RECOMMENDED PRODUCTS -->
+    <section class="cart-recommendations" <%= recommended.length ? '' : 'hidden' %>>
+
+      <div class="cart-section-heading">
+        <div>
+          <span>COMPLETE YOUR COLLECTION</span>
+          <h2>You May Also Like</h2>
+        </div>
+        <a href="/shop">VIEW ALL →</a>
+      </div>
+
+      <div class="cart-recommend-grid">
+        <% recommended.forEach((p) => { %>
+          <a href="/products/<%= p._id %>">
+            <img src="<%= p.image %>" alt="<%= p.name %>" loading="lazy">
+            <span><%= p.brand.toUpperCase() %></span>
+            <h3><%= p.name %></h3>
+            <strong>₹<%= p.startingPrice.toLocaleString('en-IN') %></strong>
+          </a>
+        <% }); %>
+      </div>
+    </section>
+
+    <!-- NEWSLETTER -->
+    <section class="cart-newsletter">
+      <h2>Stay Updated</h2>
+      <p>Subscribe to receive exclusive offers and new arrivals.</p>
+
+      <form id="cartNewsletter">
+        <input type="email" placeholder="Your email address" required>
+        <button type="submit">SUBSCRIBE</button>
+      </form>
+
+      <p id="cartNewsletterFeedback"></p>
+    </section>
+
+  </main>
+
+  <!-- REMOVE ITEM POPUP -->
+  <div class="remove-modal-overlay" id="removeItemModal" hidden>
+
+    <div class="remove-modal">
+
+      <button type="button" class="remove-modal-close" id="closeRemoveModal">
+        ×
+      </button>
+
+      <div class="remove-modal-icon">!</div>
+
+      <h2>Remove Item?</h2>
+
+      <p>Are you sure you want to remove this item from your shopping cart?</p>
+
+      <div class="remove-modal-product" id="removeModalProduct"></div>
+
+      <label class="move-wishlist-option">
+        <input type="checkbox" id="moveToWishlist">
+        <span>Move this item to My Wishlist instead</span>
+      </label>
+
+      <div class="remove-modal-actions">
+        <button type="button" id="keepShopping">KEEP SHOPPING</button>
+        <button type="button" id="confirmRemoveItem">REMOVE ITEM</button>
+      </div>
+
+    </div>
+  </div>
+
+  <%- include("partials/footer") %>
+
+  <script src="/user/js/main.js" defer></script>
+  <script src="/user/js/store.js" defer></script>
+
+</body>
+</html>

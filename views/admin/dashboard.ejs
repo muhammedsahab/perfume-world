@@ -1,0 +1,247 @@
+<% const inr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN'); %>
+<%
+  const sparkPoints = (values) => {
+    const W = 120, H = 36, PAD = 3;
+    const max = Math.max(1, ...values);
+    if (!values.length) return '';
+    return values.map((v, i) => {
+      const x = values.length === 1 ? W / 2 : PAD + i * ((W - PAD * 2) / (values.length - 1));
+      const y = H - PAD - (Number(v) / max) * (H - PAD * 2);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(' ');
+  };
+  const chart = (() => {
+    const W = 800, H = 240, PAD = 12;
+    const max = Math.max(1, ...chartSeries.map((d) => d.value));
+    const pts = chartSeries.map((d, i) => {
+      const x = chartSeries.length === 1 ? W / 2 : PAD + i * ((W - PAD * 2) / (chartSeries.length - 1));
+      const y = H - PAD - (Number(d.value) / max) * (H - PAD * 2);
+      return [x, y];
+    });
+    let line = '';
+    if (pts.length) {
+      line = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+      for (let i = 0; i < pts.length - 1; i += 1) {
+        const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+        const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+        const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+        line += ` C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+      }
+    }
+    const peak = pts.reduce((best, p, i) => (chartSeries[i].value > (chartSeries[best]?.value ?? -1) ? i : best), 0);
+    return {
+      line,
+      area: pts.length ? `${line} L ${pts[pts.length - 1][0].toFixed(1)} ${H} L ${pts[0][0].toFixed(1)} ${H} Z` : '',
+      peak: pts[peak] || null,
+    };
+  })();
+  const labelIdx = new Set();
+  if (chartSeries.length) {
+    [0, Math.floor(chartSeries.length / 4), Math.floor(chartSeries.length / 2), Math.floor((chartSeries.length * 3) / 4), chartSeries.length - 1]
+      .forEach((i) => labelIdx.add(i));
+  }
+  const relTime = (d) => {
+    const diff = Math.max(0, Date.now() - new Date(d));
+    const mins = Math.floor(diff / 60000);
+    if (mins < 1) return 'Just now';
+    if (mins < 60) return `${mins} min ago`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return `${hrs}h ago`;
+    const daysAgo = Math.floor(hrs / 24);
+    if (daysAgo === 1) return 'Yesterday';
+    if (daysAgo < 7) return `${daysAgo} days ago`;
+    return new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  };
+  const initials = (name) => String(name || 'C').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  const statusInfo = (o) => ({
+    placed: { label: 'Pending', cls: 'pend' },
+    confirmed: { label: 'Processing', cls: 'proc' },
+    shipped: { label: 'Shipped', cls: 'proc' },
+    out_for_delivery: { label: 'Out for Delivery', cls: 'proc' },
+    delivered: { label: 'Delivered', cls: 'ok' },
+    cancelled: { label: 'Cancelled', cls: 'bad' },
+    return_requested: { label: 'Return Requested', cls: 'pend' },
+    returned: { label: 'Returned', cls: 'bad' },
+  }[o.status] || { label: o.status.replace(/_/g, ' '), cls: 'mut' });
+  const todayLabel = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+%>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/admin/css/admin.css">
+  <link rel="stylesheet" href="/admin/css/dashboard.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <%- include("partials/sidebar") %>
+    <main class="main-content">
+      <%- include("partials/topbar") %>
+      <div class="user-management-content db-page">
+
+        <div class="db-header-row">
+          <div>
+            <h1>Welcome Back, Admin 👋</h1>
+            <p class="db-date"><%= todayLabel %></p>
+          </div>
+          <div class="db-actions">
+            <a class="db-btn" href="/admin/analytics/export"><i data-lucide="file-down"></i> Export Report</a>
+            <a class="db-btn primary" href="/admin/analytics"><i data-lucide="chart-line"></i> View Insights</a>
+          </div>
+        </div>
+
+        <div class="db-kpis">
+          <div class="db-card">
+            <div class="db-kpi-top"><span class="db-kpi-icon"><i data-lucide="banknote"></i></span><span class="db-delta <%= deltas.revenue.direction %>"><%= deltas.revenue.text %></span></div>
+            <div class="db-kpi-label">TOTAL REVENUE</div>
+            <div class="db-kpi-value"><%= inr(kpis.revenue) %></div>
+            <div class="db-spark"><svg viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"><polyline points="<%= sparkPoints(sparklines.revenue) %>" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+          </div>
+          <div class="db-card">
+            <div class="db-kpi-top"><span class="db-kpi-icon green"><i data-lucide="shopping-bag"></i></span><span class="db-delta <%= deltas.orders.direction %>"><%= deltas.orders.text %></span></div>
+            <div class="db-kpi-label">TOTAL ORDERS</div>
+            <div class="db-kpi-value"><%= kpis.orders.toLocaleString('en-IN') %></div>
+            <div class="db-spark"><svg viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"><polyline points="<%= sparkPoints(sparklines.orders) %>" fill="none" stroke="#12b76a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+          </div>
+          <div class="db-card">
+            <div class="db-kpi-top"><span class="db-kpi-icon orange"><i data-lucide="users"></i></span><span class="db-delta <%= deltas.customers.direction %>"><%= deltas.customers.text %></span></div>
+            <div class="db-kpi-label">TOTAL CUSTOMERS</div>
+            <div class="db-kpi-value"><%= kpis.customers.toLocaleString('en-IN') %></div>
+            <div class="db-spark"><svg viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"><polyline points="<%= sparkPoints(sparklines.customers) %>" fill="none" stroke="#f79009" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+          </div>
+          <div class="db-card">
+            <div class="db-kpi-top"><span class="db-kpi-icon grey"><i data-lucide="package"></i></span><span class="db-delta <%= deltas.products.direction %>"><%= deltas.products.text %></span></div>
+            <div class="db-kpi-label">PRODUCTS</div>
+            <div class="db-kpi-value"><%= kpis.products.toLocaleString('en-IN') %></div>
+            <div class="db-mini-bars" aria-hidden="true">
+              <% const maxWeek = Math.max(1, ...productWeeks); %>
+              <% productWeeks.forEach((v, i) => { %><i class="<%= i === productWeeks.length - 1 ? 'last' : '' %>" style="height:<%= Math.max(8, Math.round((v / maxWeek) * 100)) %>%"></i><% }); %>
+            </div>
+          </div>
+        </div>
+
+        <section class="db-card" style="margin-bottom:16px">
+          <div class="db-head-row">
+            <div>
+              <h3>Sales Analytics</h3>
+              <p class="db-sub">Overview of your shop performance and revenue trends.</p>
+            </div>
+            <nav class="db-seg" aria-label="Chart range">
+              <a href="/admin/dashboard?range=7" class="<%= chartRange === 7 ? 'active' : '' %>">7D</a>
+              <a href="/admin/dashboard?range=30" class="<%= chartRange === 30 ? 'active' : '' %>">30D</a>
+              <a href="/admin/dashboard?range=365" class="<%= chartRange === 365 ? 'active' : '' %>">1Y</a>
+            </nav>
+          </div>
+          <div class="db-chart">
+            <svg viewBox="0 0 800 240" preserveAspectRatio="none" role="img" aria-label="Revenue trend chart">
+              <defs>
+                <linearGradient id="dbAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#2563eb" stop-opacity="0.28"/>
+                  <stop offset="100%" stop-color="#2563eb" stop-opacity="0.02"/>
+                </linearGradient>
+              </defs>
+              <% if (chart.area) { %>
+                <path d="<%= chart.area %>" fill="url(#dbAreaGrad)"/>
+                <path d="<%= chart.line %>" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+                <% if (chart.peak) { %><circle cx="<%= chart.peak[0].toFixed(1) %>" cy="<%= chart.peak[1].toFixed(1) %>" r="5" fill="#2563eb" stroke="#fff" stroke-width="2"/><% } %>
+              <% } %>
+            </svg>
+            <div class="db-chart-labels">
+              <% chartSeries.forEach((d, i) => { %><span><%= labelIdx.has(i) ? d.label.toUpperCase() : '' %></span><% }); %>
+            </div>
+          </div>
+        </section>
+
+        <div class="db-row">
+          <section class="db-card">
+            <div class="db-head-row">
+              <h3>Recent Orders</h3>
+              <a class="db-view-all" href="/admin/orders">View All</a>
+            </div>
+            <% if (recentOrders.length > 0) { %>
+              <div style="overflow-x:auto">
+              <table class="db-table">
+                <thead><tr><th>ORDER ID</th><th>CUSTOMER</th><th class="num">AMOUNT</th><th>STATUS</th><th>DATE</th></tr></thead>
+                <tbody>
+                  <% recentOrders.forEach((o) => { const st = statusInfo(o); %>
+                    <tr>
+                      <td><a href="/admin/orders/<%= o._id %>" style="color:#2563eb;font-weight:700;text-decoration:none">#<%= o.orderNumber %></a></td>
+                      <td><span class="db-customer"><span class="db-avatar"><%= initials(o.user?.name) %></span><%= o.user?.name || 'Customer' %></span></td>
+                      <td class="num"><strong><%= inr(o.total) %></strong></td>
+                      <td><span class="db-status <%= st.cls %>"><%= st.label %></span></td>
+                      <td style="color:#667085"><%= relTime(o.createdAt) %></td>
+                    </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+              </div>
+            <% } else { %>
+              <p class="db-empty">No orders yet. New orders will appear here.</p>
+            <% } %>
+          </section>
+
+          <div class="db-side-stack">
+            <section class="db-card">
+              <h3>Quick Actions</h3>
+              <div class="db-quick">
+                <a class="blue" href="/admin/products/add"><i data-lucide="package-plus"></i>Add Product</a>
+                <a class="green" href="/admin/coupons"><i data-lucide="ticket-percent"></i>New Coupon</a>
+                <a class="pink" href="/admin/orders"><i data-lucide="shopping-bag"></i>View Orders</a>
+                <a class="grey" href="/admin/analytics/export"><i data-lucide="file-down"></i>Export Report</a>
+              </div>
+            </section>
+
+            <section class="db-card db-lowstock">
+              <h3><i data-lucide="triangle-alert"></i> LOW STOCK ALERT</h3>
+              <% if (lowStock.length > 0) { %>
+                <% lowStock.forEach((p) => { %>
+                  <div class="db-low-row"><span><%= p.name %></span><b><%= p.totalStock %> left</b></div>
+                <% }); %>
+                <a class="db-reorder" href="/admin/products?status=low-stock">Reorder Now</a>
+              <% } else { %>
+                <p class="db-empty" style="text-align:left;padding:10px 0 0">All products have healthy stock.</p>
+              <% } %>
+            </section>
+
+            <section class="db-card">
+              <h3>Activity</h3>
+              <% if (activity.length > 0) { %>
+                <ul class="db-activity">
+                  <% activity.forEach((a) => { %>
+                    <li><span class="dot <%= a.kind === 'order' ? 'blue' : a.kind === 'user' ? 'green' : 'orange' %>"></span><span><%= a.text %><small><%= relTime(a.at) %></small></span></li>
+                  <% }); %>
+                </ul>
+              <% } else { %>
+                <p class="db-empty" style="text-align:left;padding:10px 0 0">No recent activity yet.</p>
+              <% } %>
+            </section>
+          </div>
+        </div>
+
+        <h3 style="margin:4px 0 0;font-size:17px;color:#101828">Top Selling Fragrances</h3>
+        <% if (topSelling.length > 0) { %>
+          <div class="db-top-row">
+            <% topSelling.forEach((p) => { %>
+              <a class="db-top-card" href="/admin/products/<%= p._id %>">
+                <% if (p.image) { %><img src="<%= p.image %>" alt=""><% } %>
+                <span><strong><%= p.name %></strong><small>Revenue: <%= inr(p.revenue) %></small></span>
+              </a>
+            <% }); %>
+          </div>
+        <% } else { %>
+          <p class="db-empty" style="text-align:left">Sales will appear here after the first orders.</p>
+        <% } %>
+
+      </div>
+    </main>
+  </div>
+  <div class="pw-toast-stack" id="toastStack" aria-live="polite"></div>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <script src="/admin/js/admin.js" defer></script>
+  <script src="/admin/js/admin-common.js" defer></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>lucide.createIcons();</script>
+</body>
+</html>

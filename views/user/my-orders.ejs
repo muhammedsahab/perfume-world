@@ -1,0 +1,225 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+
+  <link rel="stylesheet" href="/user/css/style.css">
+  <link rel="stylesheet" href="/user/css/feedback.css">
+  <link rel="stylesheet" href="/user/css/orders.css">
+</head>
+
+<body>
+  <%- include("partials/navbar", { activePage: "" }) %>
+
+  <main class="pw-orders-page">
+
+    <div class="wishlist-breadcrumb">
+      <a href="/">HOME</a> /
+      <a href="/dashboard">MY ACCOUNT</a> /
+      <span>MY ORDERS</span>
+    </div>
+
+    <h1>My Orders</h1>
+    <p class="pw-orders-sub">Track, cancel or return your orders.</p>
+
+    <% if (flash) { %>
+      <div class="pw-notice pw-notice-<%= flash.type %>" role="status">
+        <span><%= flash.message %></span>
+      </div>
+    <% } %>
+
+    <!-- ORDER SEARCH -->
+    <form class="pw-order-search" action="/my-orders" method="GET" role="search">
+
+      <input
+        type="search"
+        name="q"
+        value="<%= q || '' %>"
+        maxlength="60"
+        placeholder="Search by order ID or product name"
+        aria-label="Search orders"
+      >
+
+      <% if (status) { %>
+        <input type="hidden" name="status" value="<%= status %>">
+      <% } %>
+
+      <button type="submit" class="pw-order-btn">
+        <i data-lucide="search" class="ic ic-sm"></i> SEARCH
+      </button>
+
+      <% if (q) { %>
+        <a
+          class="pw-order-btn secondary"
+          href="/my-orders<%= status ? '?status=' + encodeURIComponent(status) : '' %>"
+        >
+          <i data-lucide="x" class="ic ic-sm"></i> CLEAR
+        </a>
+      <% } %>
+
+    </form>
+
+    <!-- STATUS FILTERS -->
+    <div class="pw-orders-filters">
+
+      <a
+        href="/my-orders<%= q ? '?q=' + encodeURIComponent(q) : '' %>"
+        class="<%= status ? '' : 'active' %>"
+      >
+        ALL
+      </a>
+
+      <% statuses.forEach((s) => { %>
+
+        <a
+          href="/my-orders?<%= new URLSearchParams({ status: s, ...(q ? { q } : {}) }).toString() %>"
+          class="<%= status === s ? 'active' : '' %>"
+        >
+          <%= s.replace('_', ' ').toUpperCase() %>
+        </a>
+
+      <% }); %>
+
+    </div>
+
+    <!-- EMPTY STATE -->
+    <% if (orders.length === 0) { %>
+
+      <div class="pw-empty-orders">
+        <div aria-hidden="true"><i data-lucide="package-open" class="ic ic-xl"></i></div>
+        <h2>No orders found</h2>
+
+        <p>
+          <%= q
+            ? 'No orders match your search.'
+            : (status
+              ? 'You have no orders with this status.'
+              : 'You have not placed any orders yet.')
+          %>
+        </p>
+
+        <a class="pw-order-btn" href="/shop">
+          <i data-lucide="shopping-bag" class="ic ic-sm"></i> START SHOPPING
+        </a>
+      </div>
+
+    <% } %>
+
+    <!-- ORDER LIST -->
+    <% orders.forEach((o) => { %>
+
+      <article class="pw-order-card">
+
+        <div class="pw-order-head">
+
+          <div>
+            <strong>#<%= o.orderNumber %></strong>
+
+            <small>
+              Placed on
+              <%= new Date(o.createdAt).toLocaleDateString(
+                'en-IN',
+                {
+                  day: '2-digit',
+                  month: 'short',
+                  year: 'numeric'
+                }
+              ) %>
+            </small>
+          </div>
+
+          <span class="pw-status <%= o.status %>">
+            <%= o.status.replace('_', ' ') %>
+          </span>
+
+        </div>
+
+        <div class="pw-order-items">
+
+          <% o.items.slice(0, 5).forEach((i) => { %>
+
+            <% if (i.image) { %>
+
+              <img
+                src="<%= i.image %>"
+                alt="<%= i.name %>"
+                title="<%= i.name %> × <%= i.quantity %>"
+              >
+
+            <% } %>
+
+          <% }); %>
+
+          <% if (o.items.length > 5) { %>
+            <span>+<%= o.items.length - 5 %> more</span>
+          <% } %>
+
+        </div>
+
+        <div class="pw-order-foot">
+
+          <span>
+            <%= o.items.reduce((n, i) => n + i.quantity, 0) %>
+            item(s) ·
+
+            <strong>
+              ₹<%= o.total.toLocaleString('en-IN') %>
+            </strong>
+
+            · <%= o.paymentMethod === 'cod' ? 'Cash on Delivery' : o.paymentMethod.toUpperCase() %>
+            · Payment: <strong><%= o.paymentStatus === 'paid' ? 'Paid' : 'Pending' %></strong>
+          </span>
+
+          <a
+            class="pw-order-btn secondary"
+            href="/orders/<%= o._id %>"
+          >
+            <i data-lucide="eye" class="ic ic-sm"></i> VIEW DETAILS
+          </a>
+
+        </div>
+
+      </article>
+
+    <% }); %>
+
+    <!-- PAGINATION -->
+    <% if (totalPages > 1) { %>
+
+      <nav class="pw-pager" aria-label="Order pages">
+
+        <% if (page > 1) { %>
+          <a href="<%= pageUrl(page - 1) %>">
+            ‹ Previous
+          </a>
+        <% } else { %>
+          <span style="opacity:.45;cursor:not-allowed;">‹ Previous</span>
+        <% } %>
+
+        <span class="current">
+          Page <%= page %> of <%= totalPages %>
+        </span>
+
+        <% if (page < totalPages) { %>
+          <a href="<%= pageUrl(page + 1) %>">
+            Next ›
+          </a>
+        <% } else { %>
+          <span style="opacity:.45;cursor:not-allowed;">Next ›</span>
+        <% } %>
+
+      </nav>
+
+    <% } %>
+
+  </main>
+
+  <%- include("partials/footer") %>
+
+  <script src="/user/js/main.js" defer></script>
+
+</body>
+</html>

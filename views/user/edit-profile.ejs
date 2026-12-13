@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Profile | Perfume World</title>
+  <link rel="stylesheet" href="/user/css/style.css">
+  <link rel="stylesheet" href="/user/css/feedback.css">
+</head>
+
+<body>
+
+  <%- include("partials/navbar", { activePage: "account" }) %>
+
+  <main class="edit-profile-page">
+
+    <div class="edit-profile-breadcrumb">
+      <a href="/">HOME</a> ›
+      <a href="/dashboard">MY ACCOUNT</a> ›
+      <span>EDIT PROFILE</span>
+    </div>
+
+    <header class="edit-profile-heading">
+      <h1>Edit Profile</h1>
+      <p>Keep your personal information up to date for a seamless shopping experience.</p>
+    </header>
+
+    <form
+      id="editProfileForm"
+      action="/edit-profile"
+      method="POST"
+      enctype="multipart/form-data"
+    >
+
+      <div class="edit-profile-layout">
+
+        <!-- LEFT COLUMN -->
+        <aside class="edit-profile-sidebar">
+
+          <section class="edit-photo-card">
+
+            <div class="edit-profile-avatar">
+              <%- include("partials/avatar", { user: user, imgId: "profilePhotoPreview" }) %>
+            </div>
+
+            <input
+              type="file"
+              id="profilePhotoInput"
+              name="profilePhoto"
+              accept="image/jpeg,image/png,image/webp"
+              hidden
+            >
+
+            <input
+              type="hidden"
+              name="removeProfilePhoto"
+              id="removeProfilePhotoFlag"
+              value="false"
+            >
+
+            <button
+              type="button"
+              id="uploadProfilePhoto"
+              class="upload-photo-btn"
+            >
+              Upload New Photo
+            </button>
+
+            <button
+              type="button"
+              id="removeProfilePhoto"
+              class="remove-photo-btn"
+            >
+              Remove Photo
+            </button>
+
+          </section>
+
+          <section class="membership-card">
+
+            <h2>Membership Details</h2>
+
+            <div class="membership-row">
+              <span>MEMBER SINCE</span>
+              <strong>
+                <%= user.createdAt
+                  ? new Date(user.createdAt).toLocaleDateString("en-IN", {
+                      month: "long",
+                      year: "numeric"
+                    })
+                  : "N/A" %>
+              </strong>
+            </div>
+
+            <div class="membership-row">
+              <span>ACCOUNT STATUS</span>
+              <strong class="gold-tier">
+                <%= user.isVerified ? "Verified" : "Not Verified" %>
+              </strong>
+            </div>
+
+          </section>
+
+        </aside>
+
+        <!-- RIGHT COLUMN -->
+        <div class="edit-profile-main">
+
+          <!-- PERSONAL INFORMATION -->
+          <section class="edit-profile-card">
+
+            <h2>Personal Information</h2>
+
+            <div class="profile-form-grid">
+
+              <div class="profile-form-field full-width">
+
+                <label for="fullName">FULL NAME</label>
+
+                <input
+                  type="text"
+                  id="fullName"
+                  name="name"
+                  value="<%= user.name || '' %>"
+                  placeholder="Enter your full name"
+                  required
+                  autocomplete="name"
+                >
+
+              </div>
+
+              <div class="profile-form-field full-width">
+
+                <label for="profileEmail">EMAIL ADDRESS</label>
+
+                <input
+                  type="email"
+                  id="profileEmail"
+                  value="<%= user.email || '' %>"
+                  readonly
+                  autocomplete="email"
+                >
+
+                <small>
+                  To change your email, use the Change Email option.
+                </small>
+
+              </div>
+
+              <div class="profile-form-field">
+
+                <label for="profilePhone">MOBILE NUMBER (OPTIONAL)</label>
+
+                <input
+                  type="tel"
+                  id="profilePhone"
+                  name="phone"
+                  value="<%= user.phone || '' %>"
+                  placeholder="Enter mobile number (optional)"
+                  autocomplete="tel"
+                >
+
+              </div>
+
+              <div class="profile-form-field">
+
+                <label for="dateOfBirth">DATE OF BIRTH</label>
+
+                <input
+                  type="date"
+                  id="dateOfBirth"
+                  name="dateOfBirth"
+                  max="<%= new Date().toISOString().slice(0, 10) %>"
+                  min="1900-01-01"
+                  value="<%= user.dateOfBirth && !isNaN(new Date(user.dateOfBirth).getTime())
+                    ? new Date(user.dateOfBirth).toISOString().slice(0, 10)
+                    : '' %>"
+                >
+
+              </div>
+
+            </div>
+
+            <!-- GENDER -->
+            <div class="profile-gender">
+
+              <label>GENDER</label>
+
+              <div class="gender-options">
+
+                <label>
+                  <input
+                    type="radio"
+                    name="gender"
+                    value="Female"
+                    <%= user.gender === "Female" ? "checked" : "" %>
+                  >
+                  Female
+                </label>
+
+                <label>
+                  <input
+                    type="radio"
+                    name="gender"
+                    value="Male"
+                    <%= user.gender === "Male" ? "checked" : "" %>
+                  >
+                  Male
+                </label>
+
+                <label>
+                  <input
+                    type="radio"
+                    name="gender"
+                    value="Non-binary"
+                    <%= user.gender === "Non-binary" ? "checked" : "" %>
+                  >
+                  Non-binary
+                </label>
+
+                <label>
+                  <input
+                    type="radio"
+                    name="gender"
+                    value="Prefer not to say"
+                    <%= user.gender === "Prefer not to say" ? "checked" : "" %>
+                  >
+                  Prefer not to say
+                </label>
+
+              </div>
+
+            </div>
+
+          </section>
+
+          <!-- ACCOUNT SECURITY -->
+          <section class="edit-profile-card account-security-card">
+
+            <h2>Account Security</h2>
+
+            <div class="security-actions">
+
+              <a href="/change-password">
+                CHANGE PASSWORD
+              </a>
+
+              <a href="/change-email">
+                CHANGE EMAIL
+              </a>
+
+            </div>
+
+          </section>
+
+          <!-- FORM ACTIONS -->
+          <div class="edit-profile-actions">
+
+            <button
+              type="reset"
+              class="reset-profile-btn"
+            >
+              RESET CHANGES
+            </button>
+
+            <a
+              href="/dashboard"
+              class="cancel-profile-btn"
+            >
+              CANCEL
+            </a>
+
+            <button
+              type="submit"
+              class="save-profile-btn"
+            >
+              SAVE CHANGES
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </form>
+
+  </main>
+
+  <%- include("partials/footer") %>
+
+  <script src="/user/js/main.js" defer></script>
+  <script src="/user/js/notify.js" defer></script>
+  <script src="/user/js/profile.js" defer></script>
+
+</body>
+</html>
